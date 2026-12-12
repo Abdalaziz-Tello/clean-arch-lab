@@ -1,0 +1,1 @@
+{ "step": "s3-model", "description": "fromJson reads name instead of title", "expect": [{ "check": "s3-model-keys", "status": "fail", "message": "json['name']" }] }

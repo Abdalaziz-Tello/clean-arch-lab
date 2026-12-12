@@ -1,0 +1,1 @@
+{ "step": "s3-service", "description": "wrong path: 404, online load must not count as success", "scenario": "sessions_load", "expect": [{ "check": "s3-svc-online", "status": "fail", "message": "404" }], "stop": "404" }

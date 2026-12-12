@@ -1,0 +1,51 @@
+{
+  "stageId": "stage5",
+  "nodes": [
+    "ui",
+    "bloc",
+    "usecase",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "usecase": "Login",
+    "repo": "AuthRepositoryImpl",
+    "service": "Service",
+    "remote": "AuthRemoteDataSource",
+    "local": "AuthLocalDataSource",
+    "server": "api.hader.test",
+    "storage": "FlutterSecureStorage"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "add(LoginPressed)"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "AuthLoading"
+    },
+    {
+      "from": "bloc",
+      "to": "usecase",
+      "kind": "call",
+      "status": "fail",
+      "label": "login(sara@hader.test)"
+    }
+  ],
+  "stoppedAt": {
+    "node": "bloc",
+    "reason": "AuthBloc must receive the Login use case (found: AuthRepository)."
+  }
+}

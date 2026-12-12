@@ -1,0 +1,1 @@
+{ "step": "s2-bloc", "description": "no try/catch in the handler: DioException escapes the bloc", "scenario": "login_wrong", "expect": [{ "check": "s2-bloc-emits", "status": "fail", "message": "inside catch" }], "stop": "inside catch" }

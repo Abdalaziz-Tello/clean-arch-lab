@@ -1,0 +1,1 @@
+{"step": "s1-response", "description": "http habit: response.body on a dio Response", "expect": [{"check": "s1-resp-ok", "status": "fail", "message": "With dio use `response.data`"}]}

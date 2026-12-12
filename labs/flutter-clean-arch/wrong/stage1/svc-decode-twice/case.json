@@ -1,0 +1,1 @@
+{"step": "s1-response", "scenario": "login_ok", "description": "jsonDecode on response.data that dio already decoded", "expect": [{"check": "s1-svc-no-decode", "status": "fail", "message": "already a Map"}, {"check": "s1-resp-ok", "status": "fail", "message": "already decoded"}], "stop": "is not a subtype of type 'String'"}

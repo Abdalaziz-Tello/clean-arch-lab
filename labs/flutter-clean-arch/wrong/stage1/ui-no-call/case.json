@@ -1,0 +1,1 @@
+{ "step": "s1-ui", "description": "page fakes a user instead of calling the service", "expect": [{ "check": "s1-ui-calls-login", "status": "fail" }], "stop": "never calls login" }

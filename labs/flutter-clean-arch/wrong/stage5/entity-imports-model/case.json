@@ -1,0 +1,1 @@
+{"step": "s5-entities", "description": "entity built on top of the data model", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-domain-pure", "status": "fail", "message": "user_model.dart"}]}

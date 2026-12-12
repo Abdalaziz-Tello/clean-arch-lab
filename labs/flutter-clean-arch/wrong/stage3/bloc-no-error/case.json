@@ -1,0 +1,1 @@
+{ "step": "s3-bloc", "description": "no SessionsError: offline with an empty cache spins forever", "scenario": "sessions_load", "online": false, "expect": [{ "check": "s3-bloc-emits", "status": "fail", "message": "SessionsError in catch" }, { "check": "s3-bloc-offline-empty", "status": "fail" }] }

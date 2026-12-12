@@ -1,0 +1,1 @@
+{"step": "s4-bloc-di", "description": "FlutterSecureStorage never registered in get_it", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-di-secure", "status": "fail"}, {"check": "s4-di-complete", "status": "fail", "message": "FlutterSecureStorage"}]}

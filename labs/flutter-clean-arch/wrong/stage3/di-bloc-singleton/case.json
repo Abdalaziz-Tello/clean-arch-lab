@@ -1,0 +1,1 @@
+{ "step": "s3-di", "description": "AuthBloc registered as a singleton", "expect": [{ "check": "s3-di-authbloc", "status": "fail", "message": "registerFactory" }] }

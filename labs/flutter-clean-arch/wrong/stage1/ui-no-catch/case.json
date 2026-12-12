@@ -1,0 +1,1 @@
+{ "step": "s1-ui-errors", "description": "no try/catch around login(): wrong password is an unhandled exception", "scenario": "login_wrong", "expect": [{ "check": "s1-ui-catches", "status": "fail" }, { "check": "s1-ui-wrong", "status": "fail", "message": "try/catch" }], "stop": "try/catch" }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>arch-lab demo: Flutter clean architecture</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px system-ui, sans-serif; }
+    .page { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+    .bar { display: flex; gap: 12px; align-items: center; padding: 8px 14px; }
+    .bar button { background: #2d2d2d; color: #ddd; border: 1px solid #444; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+    .bar .log { margin-inline-start: auto; color: #888; font-size: 12px; }
+    arch-lab { height: calc(100vh - 52px); margin: 0 10px 10px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="bar">
+      <strong>arch-lab demo</strong>
+      <button data-locale="en">English</button>
+      <button data-locale="ar">العربية</button>
+      <button id="reset">Reset demo session</button>
+      <span class="log" id="log"></span>
+    </div>
+    <arch-lab id="lab" lab="/labs/flutter-clean-arch/lab.json" session-id="demo" locale="en"></arch-lab>
+  </div>
+  <script type="module" src="./demo/main.ts"></script>
+</body>
+</html>

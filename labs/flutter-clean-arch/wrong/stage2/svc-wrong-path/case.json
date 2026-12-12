@@ -1,0 +1,1 @@
+{ "step": "s2-service", "description": "wrong path gets 404 and dio throws", "expect": [{ "check": "s2-svc-ok", "status": "fail", "message": "404" }], "stop": "404" }

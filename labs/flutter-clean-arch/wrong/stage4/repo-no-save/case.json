@@ -1,0 +1,1 @@
+{"step": "s4-auth-repo", "description": "repository returns the user but never saves the token", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-arepo-saves", "status": "fail", "message": "401"}], "stop": "saveToken"}

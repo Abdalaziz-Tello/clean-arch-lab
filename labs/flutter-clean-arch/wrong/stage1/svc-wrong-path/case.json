@@ -1,0 +1,1 @@
+{"step": "s1-service", "description": "POST to /login instead of /auth/login gets 404", "expect": [{"check": "s1-svc-ok", "status": "fail", "message": "404"}], "stop": "404"}

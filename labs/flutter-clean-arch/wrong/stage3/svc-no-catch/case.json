@@ -1,0 +1,1 @@
+{ "step": "s3-service", "description": "no try/on DioException: the cache is written but never read", "scenario": "sessions_cached", "online": false, "expect": [{ "check": "s3-svc-catches", "status": "fail", "message": "on DioException" }, { "check": "s3-svc-offline", "status": "fail" }] }

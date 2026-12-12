@@ -1,0 +1,51 @@
+{
+  "stageId": "stage1",
+  "nodes": [
+    "ui",
+    "service",
+    "server"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "usecase": "LoginUseCase",
+    "repo": "AuthRepository",
+    "service": "AuthService",
+    "remote": "AuthRemoteDataSource",
+    "local": "AuthLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "service",
+      "kind": "call",
+      "status": "ok",
+      "label": "login(email, password)"
+    },
+    {
+      "from": "service",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "POST /auth/login",
+      "packetId": "p1"
+    },
+    {
+      "from": "server",
+      "to": "service",
+      "kind": "response",
+      "status": "ok",
+      "label": "200 {token}",
+      "packetId": "p1"
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "User(id: 7)"
+    }
+  ]
+}

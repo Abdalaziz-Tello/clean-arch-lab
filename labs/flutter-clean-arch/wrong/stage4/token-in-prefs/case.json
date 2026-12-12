@@ -1,0 +1,1 @@
+{"step": "s4-auth-ds", "description": "token kept in SharedPreferences instead of flutter_secure_storage", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-alocal-dep", "status": "fail", "message": "plain text"}], "stop": "FlutterSecureStorage"}

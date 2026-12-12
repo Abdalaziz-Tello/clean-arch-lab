@@ -1,0 +1,13 @@
+{
+  "name": "@arch-lab/core",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./grammars/*": "./grammars/*"
+  },
+  "files": ["src", "grammars"],
+  "dependencies": { "web-tree-sitter": "0.25.10" }
+}

@@ -1,0 +1,2661 @@
+{
+  "id": "stage4",
+  "title": {
+    "en": "4 · Repository + data sources",
+    "ar": "٤ · مستودع + مصادر بيانات"
+  },
+  "intro": {
+    "en": "SessionsService had two jobs. Now each job gets a class: remote data sources talk HTTP, local data sources talk storage, and a repository decides which one to use. The token moves to flutter_secure_storage, and check-ins made offline wait in a queue until sync.",
+    "ar": "كان لدى SessionsService مهمتان. الآن لكل مهمة صنف: مصادر البيانات البعيدة تتكلم HTTP، ومصادر البيانات المحلية تتكلم التخزين، والمستودع يقرر أيهما يستخدم. ينتقل الرمز إلى flutter_secure_storage، وتنتظر عمليات الحضور دون اتصال في طابور حتى المزامنة."
+  },
+  "nodes": [
+    "ui",
+    "bloc",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "allowedPackages": [
+    "flutter_secure_storage"
+  ],
+  "files": {
+    "lib/main.dart": {
+      "starter": "starters/stage3/lib/main.dart",
+      "owner": "lab"
+    },
+    "lib/models/user_model.dart": {
+      "starter": "starters/stage1/lib/models/user_model.dart"
+    },
+    "lib/models/session_model.dart": {
+      "starter": "starters/stage3/lib/models/session_model.dart"
+    },
+    "lib/core/dio_client.dart": {
+      "starter": "starters/stage4/lib/core/dio_client.dart",
+      "owner": "lab"
+    },
+    "lib/core/injection.dart": {
+      "starter": "starters/stage3/lib/core/injection.dart"
+    },
+    "lib/services/auth_service.dart": {
+      "snapshotOf": {
+        "stage": "stage3",
+        "path": "lib/services/auth_service.dart"
+      },
+      "badge": {
+        "en": "before",
+        "ar": "قبل"
+      }
+    },
+    "lib/services/sessions_service.dart": {
+      "snapshotOf": {
+        "stage": "stage3",
+        "path": "lib/services/sessions_service.dart"
+      },
+      "badge": {
+        "en": "before",
+        "ar": "قبل"
+      }
+    },
+    "lib/data/auth_remote_data_source.dart": {
+      "starter": "starters/stage4/lib/data/auth_remote_data_source.dart"
+    },
+    "lib/data/auth_local_data_source.dart": {
+      "starter": "starters/stage4/lib/data/auth_local_data_source.dart"
+    },
+    "lib/data/sessions_remote_data_source.dart": {
+      "starter": "starters/stage4/lib/data/sessions_remote_data_source.dart"
+    },
+    "lib/data/sessions_local_data_source.dart": {
+      "starter": "starters/stage4/lib/data/sessions_local_data_source.dart"
+    },
+    "lib/repositories/auth_repository.dart": {
+      "starter": "starters/stage4/lib/repositories/auth_repository.dart"
+    },
+    "lib/repositories/sessions_repository.dart": {
+      "starter": "starters/stage4/lib/repositories/sessions_repository.dart"
+    },
+    "lib/bloc/auth_event.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_event.dart"
+    },
+    "lib/bloc/auth_state.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_state.dart"
+    },
+    "lib/bloc/auth_bloc.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_bloc.dart"
+    },
+    "lib/bloc/sessions_event.dart": {
+      "starter": "starters/stage4/lib/bloc/sessions_event.dart",
+      "owner": "lab"
+    },
+    "lib/bloc/sessions_state.dart": {
+      "starter": "starters/stage4/lib/bloc/sessions_state.dart",
+      "owner": "lab"
+    },
+    "lib/bloc/sessions_bloc.dart": {
+      "starter": "starters/stage3/lib/bloc/sessions_bloc.dart"
+    },
+    "lib/pages/login_page.dart": {
+      "starter": "starters/stage1/lib/pages/login_page.dart"
+    },
+    "lib/pages/sessions_page.dart": {
+      "starter": "starters/stage4/lib/pages/sessions_page.dart",
+      "owner": "lab"
+    }
+  },
+  "checks": [
+    {
+      "id": "s4-secure-installed",
+      "type": "packageInstalled",
+      "package": "flutter_secure_storage",
+      "message": {
+        "en": "flutter_secure_storage is not in pubspec.yaml. Run `flutter pub add flutter_secure_storage`.",
+        "ar": "حزمة flutter_secure_storage ليست في pubspec.yaml. نفّذ `flutter pub add flutter_secure_storage`."
+      }
+    },
+    {
+      "id": "s4-aremote-dio",
+      "type": "dependsOn",
+      "file": "lib/data/auth_remote_data_source.dart",
+      "class": "AuthRemoteDataSource",
+      "on": "Dio",
+      "message": {
+        "en": "AuthRemoteDataSource must receive the shared Dio (found: {actual}).",
+        "ar": "يجب أن يستقبل AuthRemoteDataSource عميل Dio المشترك (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-aremote-post",
+      "type": "calls",
+      "file": "lib/data/auth_remote_data_source.dart",
+      "class": "AuthRemoteDataSource",
+      "callee": {
+        "name": "post",
+        "receiverType": "Dio"
+      },
+      "message": {
+        "en": "login() never calls post on Dio. Move the request from AuthService.login here.",
+        "ar": "لا تستدعي login() الدالة post على Dio. انقل الطلب من AuthService.login إلى هنا."
+      },
+      "method": "login"
+    },
+    {
+      "id": "s4-remote-no-storage",
+      "type": "importsNone",
+      "files": "lib/data/*_remote_data_source.dart",
+      "patterns": [
+        "package:shared_preferences",
+        "package:flutter_secure_storage"
+      ],
+      "message": {
+        "en": "{file} imports {import}. A remote data source only talks HTTP; storage belongs to the local data source, so each can be tested and replaced alone.",
+        "ar": "يستورد {file} الحزمة {import}. مصدر البيانات البعيد يتكلم HTTP فقط؛ التخزين مكانه مصدر البيانات المحلي، ليُختبر كل منهما ويُستبدل وحده."
+      }
+    },
+    {
+      "id": "s4-alocal-dep",
+      "type": "dependsOn",
+      "file": "lib/data/auth_local_data_source.dart",
+      "class": "AuthLocalDataSource",
+      "on": "FlutterSecureStorage",
+      "message": {
+        "en": "AuthLocalDataSource must receive FlutterSecureStorage (found: {actual}). A token is a password for the API: SharedPreferences keeps it as plain text in an XML file anyone with a backup or a rooted phone can read.",
+        "ar": "يجب أن يستقبل AuthLocalDataSource كائن FlutterSecureStorage (الموجود: {actual}). الرمز كلمة مرور للـ API: يحفظه SharedPreferences نصاً واضحاً في ملف XML يقرؤه أي شخص لديه نسخة احتياطية أو هاتف مكسور الحماية."
+      }
+    },
+    {
+      "id": "s4-alocal-write",
+      "type": "calls",
+      "file": "lib/data/auth_local_data_source.dart",
+      "class": "AuthLocalDataSource",
+      "callee": {
+        "name": "write",
+        "receiverType": "FlutterSecureStorage"
+      },
+      "message": {
+        "en": "saveToken() never calls storage.write(key: ..., value: token).",
+        "ar": "لا تستدعي saveToken() الدالة storage.write(key: ..., value: token)."
+      },
+      "method": "saveToken"
+    },
+    {
+      "id": "s4-alocal-keys",
+      "type": "storageKeysMatch",
+      "write": {
+        "file": "lib/data/auth_local_data_source.dart",
+        "class": "AuthLocalDataSource",
+        "method": "saveToken"
+      },
+      "read": {
+        "file": "lib/data/auth_local_data_source.dart",
+        "class": "AuthLocalDataSource",
+        "method": "readToken"
+      },
+      "message": {
+        "en": "saveToken writes {writeKey} but readToken reads {readKey}. The read returns null and every request goes out without a token. {problem}",
+        "ar": "تكتب saveToken المفتاح {writeKey} لكن readToken تقرأ {readKey}. تعيد القراءة null فتخرج كل الطلبات بلا رمز. {problem}"
+      }
+    },
+    {
+      "id": "s4-ads-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s4-arepo-remote",
+      "type": "dependsOn",
+      "file": "lib/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "on": "AuthRemoteDataSource",
+      "message": {
+        "en": "AuthRepository must receive AuthRemoteDataSource (found: {actual}).",
+        "ar": "يجب أن يستقبل AuthRepository المصدر AuthRemoteDataSource (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-arepo-local",
+      "type": "dependsOn",
+      "file": "lib/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "on": "AuthLocalDataSource",
+      "message": {
+        "en": "AuthRepository must receive AuthLocalDataSource (found: {actual}).",
+        "ar": "يجب أن يستقبل AuthRepository المصدر AuthLocalDataSource (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-arepo-no-dio",
+      "type": "dependsOn",
+      "file": "lib/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "on": "Dio",
+      "message": {
+        "en": "AuthRepository must not hold Dio (found: {actual}). The repository decides where data comes from; HTTP details stay in the remote data source.",
+        "ar": "يجب ألا يحمل AuthRepository عميل Dio (الموجود: {actual}). المستودع يقرر من أين تأتي البيانات؛ تفاصيل HTTP تبقى في مصدر البيانات البعيد."
+      },
+      "not": true
+    },
+    {
+      "id": "s4-arepo-calls-remote",
+      "type": "calls",
+      "file": "lib/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "callee": {
+        "name": "login",
+        "receiverType": "AuthRemoteDataSource"
+      },
+      "message": {
+        "en": "AuthRepository.login() never calls login() on the remote data source.",
+        "ar": "لا تستدعي AuthRepository.login() الدالة login() على مصدر البيانات البعيد."
+      },
+      "method": "login"
+    },
+    {
+      "id": "s4-arepo-saves",
+      "type": "calls",
+      "file": "lib/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "callee": {
+        "name": "saveToken",
+        "receiverType": "AuthLocalDataSource"
+      },
+      "message": {
+        "en": "AuthRepository.login() never calls saveToken() on the local data source. The token is lost and the next request gets 401.",
+        "ar": "لا تستدعي AuthRepository.login() الدالة saveToken() على مصدر البيانات المحلي. يضيع الرمز ويحصل الطلب التالي على 401."
+      },
+      "method": "login"
+    },
+    {
+      "id": "s4-token-keys",
+      "type": "storageKeysMatch",
+      "write": {
+        "file": "lib/repositories/auth_repository.dart",
+        "class": "AuthRepository",
+        "method": "login"
+      },
+      "read": {
+        "file": "lib/core/dio_client.dart",
+        "class": "DioClient",
+        "method": "DioClient"
+      },
+      "message": {
+        "en": "The token is saved as {writeKey} but the interceptor reads {readKey}. {problem}",
+        "ar": "يُحفظ الرمز بالمفتاح {writeKey} لكن المعترض يقرأ {readKey}. {problem}"
+      }
+    },
+    {
+      "id": "s4-auth-header",
+      "type": "dioHeader",
+      "header": "Authorization",
+      "equals": "Bearer TOKEN",
+      "message": {
+        "en": "Requests carry Authorization: '{actual}', expected '{expected}'. The interceptor reads the token through AuthLocalDataSource.readToken().",
+        "ar": "تحمل الطلبات Authorization: '{actual}'، والمتوقع '{expected}'. يقرأ المعترض الرمز عبر AuthLocalDataSource.readToken()."
+      }
+    },
+    {
+      "id": "s4-arepo-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s4-sremote-dio",
+      "type": "dependsOn",
+      "file": "lib/data/sessions_remote_data_source.dart",
+      "class": "SessionsRemoteDataSource",
+      "on": "Dio",
+      "message": {
+        "en": "SessionsRemoteDataSource must receive the shared Dio (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsRemoteDataSource عميل Dio المشترك (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-sremote-get",
+      "type": "calls",
+      "file": "lib/data/sessions_remote_data_source.dart",
+      "class": "SessionsRemoteDataSource",
+      "callee": {
+        "name": "get",
+        "receiverType": "Dio"
+      },
+      "message": {
+        "en": "fetchToday() never calls get on Dio.",
+        "ar": "لا تستدعي fetchToday() الدالة get على Dio."
+      },
+      "method": "fetchToday"
+    },
+    {
+      "id": "s4-sremote-post",
+      "type": "calls",
+      "file": "lib/data/sessions_remote_data_source.dart",
+      "class": "SessionsRemoteDataSource",
+      "callee": {
+        "name": "post",
+        "receiverType": "Dio"
+      },
+      "message": {
+        "en": "checkIn() never calls post on Dio.",
+        "ar": "لا تستدعي checkIn() الدالة post على Dio."
+      },
+      "method": "checkIn"
+    },
+    {
+      "id": "s4-slocal-prefs",
+      "type": "dependsOn",
+      "file": "lib/data/sessions_local_data_source.dart",
+      "class": "SessionsLocalDataSource",
+      "on": "SharedPreferences",
+      "message": {
+        "en": "SessionsLocalDataSource must receive SharedPreferences (found: {actual}). Sessions are not secret, so plain prefs are fine here.",
+        "ar": "يجب أن يستقبل SessionsLocalDataSource كائن SharedPreferences (الموجود: {actual}). الجلسات ليست سرية، لذا يكفي هنا prefs العادي."
+      }
+    },
+    {
+      "id": "s4-slocal-cache-keys",
+      "type": "storageKeysMatch",
+      "write": {
+        "file": "lib/data/sessions_local_data_source.dart",
+        "class": "SessionsLocalDataSource",
+        "method": "cacheSessions"
+      },
+      "read": {
+        "file": "lib/data/sessions_local_data_source.dart",
+        "class": "SessionsLocalDataSource",
+        "method": "readCached"
+      },
+      "message": {
+        "en": "cacheSessions writes {writeKey} but readCached reads {readKey}, so offline the list is always empty. {problem}",
+        "ar": "تكتب cacheSessions المفتاح {writeKey} لكن readCached تقرأ {readKey}، فتكون القائمة فارغة دائماً دون اتصال. {problem}"
+      }
+    },
+    {
+      "id": "s4-slocal-queue-keys",
+      "type": "storageKeysMatch",
+      "write": {
+        "file": "lib/data/sessions_local_data_source.dart",
+        "class": "SessionsLocalDataSource",
+        "method": "enqueueCheckIn"
+      },
+      "read": {
+        "file": "lib/data/sessions_local_data_source.dart",
+        "class": "SessionsLocalDataSource",
+        "method": "pendingCheckIns"
+      },
+      "message": {
+        "en": "enqueueCheckIn writes {writeKey} but pendingCheckIns reads {readKey}. Queued check-ins would never be sent. {problem}",
+        "ar": "تكتب enqueueCheckIn المفتاح {writeKey} لكن pendingCheckIns تقرأ {readKey}. لن تُرسل عمليات الحضور المنتظرة أبداً. {problem}"
+      }
+    },
+    {
+      "id": "s4-slocal-clear",
+      "type": "calls",
+      "file": "lib/data/sessions_local_data_source.dart",
+      "class": "SessionsLocalDataSource",
+      "callee": {
+        "name": "remove",
+        "receiverType": "SharedPreferences"
+      },
+      "message": {
+        "en": "clearPending() never calls prefs.remove(...) on the queue key.",
+        "ar": "لا تستدعي clearPending() الدالة prefs.remove(...) على مفتاح الطابور."
+      },
+      "method": "clearPending"
+    },
+    {
+      "id": "s4-sds-load",
+      "type": "scenario",
+      "scenario": "sessions_load",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Loading sessions does not complete: {reason}",
+        "ar": "تحميل الجلسات لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s4-srepo-remote",
+      "type": "dependsOn",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "on": "SessionsRemoteDataSource",
+      "message": {
+        "en": "SessionsRepository must receive SessionsRemoteDataSource (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsRepository المصدر SessionsRemoteDataSource (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-srepo-local",
+      "type": "dependsOn",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "on": "SessionsLocalDataSource",
+      "message": {
+        "en": "SessionsRepository must receive SessionsLocalDataSource (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsRepository المصدر SessionsLocalDataSource (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-srepo-no-dio",
+      "type": "dependsOn",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "on": "Dio",
+      "message": {
+        "en": "SessionsRepository must not hold Dio or SharedPreferences directly (found: {actual}). It only coordinates the two data sources.",
+        "ar": "يجب ألا يحمل SessionsRepository عميل Dio أو SharedPreferences مباشرة (الموجود: {actual}). هو ينسق بين مصدري البيانات فقط."
+      },
+      "not": true
+    },
+    {
+      "id": "s4-srepo-fetch",
+      "type": "calls",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "callee": {
+        "name": "fetchToday",
+        "receiverType": "SessionsRemoteDataSource"
+      },
+      "message": {
+        "en": "getToday() never calls fetchToday() on the remote data source.",
+        "ar": "لا تستدعي getToday() الدالة fetchToday() على مصدر البيانات البعيد."
+      },
+      "method": "getToday"
+    },
+    {
+      "id": "s4-srepo-caches",
+      "type": "calls",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "callee": {
+        "name": "cacheSessions",
+        "receiverType": "SessionsLocalDataSource"
+      },
+      "message": {
+        "en": "getToday() never calls cacheSessions(): there is nothing to show offline.",
+        "ar": "لا تستدعي getToday() الدالة cacheSessions()؛ فلا يوجد شيء يُعرض دون اتصال."
+      },
+      "method": "getToday"
+    },
+    {
+      "id": "s4-srepo-catches",
+      "type": "catches",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "method": "getToday",
+      "exception": "DioException",
+      "message": {
+        "en": "getToday() has no try { ... } on DioException, so offline the cache is never read.",
+        "ar": "لا تحوي getToday() على try { ... } on DioException، فلا تُقرأ النسخة المخزنة دون اتصال أبداً."
+      }
+    },
+    {
+      "id": "s4-srepo-checkin-catches",
+      "type": "catches",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "method": "checkIn",
+      "exception": "DioException",
+      "message": {
+        "en": "checkIn() has no try { ... } on DioException. Offline the check-in throws and is lost instead of waiting in the queue.",
+        "ar": "لا تحوي checkIn() على try { ... } on DioException. دون اتصال يرمي تسجيل الحضور خطأ ويضيع بدل أن ينتظر في الطابور."
+      }
+    },
+    {
+      "id": "s4-srepo-enqueue",
+      "type": "calls",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "callee": {
+        "name": "enqueueCheckIn",
+        "receiverType": "SessionsLocalDataSource"
+      },
+      "message": {
+        "en": "checkIn() never calls enqueueCheckIn() when the network fails.",
+        "ar": "لا تستدعي checkIn() الدالة enqueueCheckIn() عند فشل الشبكة."
+      },
+      "method": "checkIn"
+    },
+    {
+      "id": "s4-srepo-sync-reads",
+      "type": "calls",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "callee": {
+        "name": "pendingCheckIns",
+        "receiverType": "SessionsLocalDataSource"
+      },
+      "message": {
+        "en": "syncPending() never reads pendingCheckIns().",
+        "ar": "لا تقرأ syncPending() الدالة pendingCheckIns()."
+      },
+      "method": "syncPending"
+    },
+    {
+      "id": "s4-srepo-sync-sends",
+      "type": "calls",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "callee": {
+        "name": "checkIn",
+        "receiverType": "SessionsRemoteDataSource"
+      },
+      "message": {
+        "en": "syncPending() never sends the queued items with the remote checkIn().",
+        "ar": "لا ترسل syncPending() العناصر المنتظرة عبر checkIn() البعيدة."
+      },
+      "method": "syncPending"
+    },
+    {
+      "id": "s4-srepo-sync-clears",
+      "type": "calls",
+      "file": "lib/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "callee": {
+        "name": "clearPending",
+        "receiverType": "SessionsLocalDataSource"
+      },
+      "message": {
+        "en": "syncPending() never calls clearPending(). The same check-ins would be sent again on every sync.",
+        "ar": "لا تستدعي syncPending() الدالة clearPending(). ستُرسل عمليات الحضور نفسها مجدداً في كل مزامنة."
+      },
+      "method": "syncPending"
+    },
+    {
+      "id": "s4-srepo-offline",
+      "type": "scenario",
+      "scenario": "sessions_cached",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "Offline, cached sessions are not shown: {reason}",
+        "ar": "دون اتصال لا تُعرض الجلسات المخزنة: {reason}"
+      }
+    },
+    {
+      "id": "s4-srepo-queue",
+      "type": "scenario",
+      "scenario": "checkin",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "An offline check-in is not queued: {reason}",
+        "ar": "تسجيل الحضور دون اتصال لا يدخل الطابور: {reason}"
+      }
+    },
+    {
+      "id": "s4-srepo-sync",
+      "type": "scenario",
+      "scenario": "sync",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Sync does not send the queued check-in: {reason}",
+        "ar": "المزامنة لا ترسل تسجيل الحضور المنتظر: {reason}"
+      }
+    },
+    {
+      "id": "s4-abloc-repo",
+      "type": "dependsOn",
+      "file": "lib/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "on": "AuthRepository",
+      "message": {
+        "en": "AuthBloc must receive AuthRepository (found: {actual}). The bloc does not care whether data is remote or local.",
+        "ar": "يجب أن يستقبل AuthBloc المستودع AuthRepository (الموجود: {actual}). لا يهتم الـ Bloc إن كانت البيانات بعيدة أو محلية."
+      }
+    },
+    {
+      "id": "s4-sbloc-repo",
+      "type": "dependsOn",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "on": "SessionsRepository",
+      "message": {
+        "en": "SessionsBloc must receive SessionsRepository (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsBloc المستودع SessionsRepository (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-sbloc-calls-checkin",
+      "type": "calls",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "callee": {
+        "name": "checkIn",
+        "receiverType": "SessionsRepository"
+      },
+      "message": {
+        "en": "SessionsBloc never calls checkIn() on the repository.",
+        "ar": "لا يستدعي SessionsBloc الدالة checkIn() على المستودع."
+      }
+    },
+    {
+      "id": "s4-sbloc-calls-sync",
+      "type": "calls",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "callee": {
+        "name": "syncPending",
+        "receiverType": "SessionsRepository"
+      },
+      "message": {
+        "en": "SessionsBloc never calls syncPending() on the repository.",
+        "ar": "لا يستدعي SessionsBloc الدالة syncPending() على المستودع."
+      }
+    },
+    {
+      "id": "s4-sbloc-checkin",
+      "type": "emits",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "event": "CheckInPressed",
+      "states": [
+        "CheckInSuccess",
+        "CheckInQueued"
+      ],
+      "onError": "SessionsError",
+      "message": {
+        "en": "On CheckInPressed emit CheckInSuccess when sent, CheckInQueued when queued, and SessionsError in catch (found: {actual}).",
+        "ar": "عند CheckInPressed أصدر CheckInSuccess عند الإرسال، وCheckInQueued عند الانتظار، وSessionsError في catch (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-sbloc-sync",
+      "type": "emits",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "event": "SyncPendingRequested",
+      "states": [
+        "SyncCompleted"
+      ],
+      "onError": "SessionsError",
+      "message": {
+        "en": "On SyncPendingRequested emit SyncCompleted(count), and SessionsError in catch (found: {actual}).",
+        "ar": "عند SyncPendingRequested أصدر SyncCompleted(count)، وSessionsError في catch (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-no-services",
+      "type": "imports",
+      "file": "lib/core/injection.dart",
+      "uri": "package:hader/services/",
+      "not": true,
+      "message": {
+        "en": "injection.dart still imports the old services. Register the data sources and repositories instead.",
+        "ar": "ما زال injection.dart يستورد الخدمات القديمة. سجّل مصادر البيانات والمستودعات بدلاً منها."
+      }
+    },
+    {
+      "id": "s4-di-secure",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "FlutterSecureStorage",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register `getIt.registerLazySingleton<FlutterSecureStorage>(() => const FlutterSecureStorage())` (found: {actual}).",
+        "ar": "سجّل `getIt.registerLazySingleton<FlutterSecureStorage>(() => const FlutterSecureStorage())` (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-alocal",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "AuthLocalDataSource",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register AuthLocalDataSource as a lazy singleton (found: {actual}). DioClient needs it for the token.",
+        "ar": "سجّل AuthLocalDataSource كـ lazy singleton (الموجود: {actual}). يحتاجه DioClient للرمز."
+      }
+    },
+    {
+      "id": "s4-di-aremote",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "AuthRemoteDataSource",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register AuthRemoteDataSource as a lazy singleton (found: {actual}).",
+        "ar": "سجّل AuthRemoteDataSource كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-arepo",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "AuthRepository",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register AuthRepository as a lazy singleton (found: {actual}).",
+        "ar": "سجّل AuthRepository كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-sremote",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SessionsRemoteDataSource",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register SessionsRemoteDataSource as a lazy singleton (found: {actual}).",
+        "ar": "سجّل SessionsRemoteDataSource كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-slocal",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SessionsLocalDataSource",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register SessionsLocalDataSource as a lazy singleton (found: {actual}).",
+        "ar": "سجّل SessionsLocalDataSource كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-srepo",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SessionsRepository",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register SessionsRepository as a lazy singleton (found: {actual}).",
+        "ar": "سجّل SessionsRepository كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-authbloc",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "AuthBloc",
+      "lifetime": "factory",
+      "message": {
+        "en": "Register AuthBloc with registerFactory (found: {actual}).",
+        "ar": "سجّل AuthBloc عبر registerFactory (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-sessionsbloc",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SessionsBloc",
+      "lifetime": "factory",
+      "message": {
+        "en": "Register SessionsBloc with registerFactory (found: {actual}).",
+        "ar": "سجّل SessionsBloc عبر registerFactory (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s4-di-complete",
+      "type": "diComplete",
+      "file": "lib/core/injection.dart",
+      "message": {
+        "en": "{type} needs {dep}, which is not registered. At runtime get_it throws: {error}",
+        "ar": "يحتاج {type} إلى {dep} وهو غير مسجّل. وقت التشغيل يرمي get_it: {error}"
+      }
+    },
+    {
+      "id": "s4-di-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s4-di-checkin",
+      "type": "scenario",
+      "scenario": "checkin",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Check-in does not complete: {reason}",
+        "ar": "تسجيل الحضور لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s4-di-sync",
+      "type": "scenario",
+      "scenario": "sync",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Sync does not complete: {reason}",
+        "ar": "المزامنة لا تكتمل: {reason}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s4-pub",
+      "title": {
+        "en": "Install flutter_secure_storage",
+        "ar": "ثبّت flutter_secure_storage"
+      },
+      "instructions": {
+        "en": "Run `flutter pub add flutter_secure_storage`.\n\nIn stage 3 the token sat in SharedPreferences: a plain XML file on Android and a plist on iOS. flutter_secure_storage keeps it encrypted (Android Keystore, iOS Keychain). The old services stay visible, marked **before**, so you can copy from them.",
+        "ar": "نفّذ `flutter pub add flutter_secure_storage`.\n\nفي المرحلة الثالثة كان الرمز في SharedPreferences: ملف XML نصي على Android وملف plist على iOS. تحفظه flutter_secure_storage مشفراً (Android Keystore وiOS Keychain). تبقى الخدمات القديمة ظاهرة بعلامة **قبل** لتنسخ منها."
+      },
+      "files": {
+        "pubspec.yaml": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "pubspec.yaml",
+        "lib/services/sessions_service.dart"
+      ],
+      "checks": [
+        "s4-secure-installed"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s4-auth-ds",
+      "title": {
+        "en": "Auth data sources",
+        "ar": "مصادر بيانات الدخول"
+      },
+      "instructions": {
+        "en": "Split AuthService in two:\n\n- **AuthRemoteDataSource**: `login` posts to `/auth/login` and returns `(token: ..., user: UserModel...)`. No storage.\n- **AuthLocalDataSource**: `AuthLocalDataSource(this._storage)` with a `FlutterSecureStorage`; `saveToken` uses `_storage.write(key: 'token', value: token)`, `readToken` uses `_storage.read(key: 'token')`.\n\nDioClient (given) already asks `readToken()` for the header.",
+        "ar": "قسّم AuthService إلى قسمين:\n\n- **AuthRemoteDataSource**: ترسل `login` إلى `/auth/login` وتعيد `(token: ..., user: UserModel...)`. بلا تخزين.\n- **AuthLocalDataSource**: `AuthLocalDataSource(this._storage)` مع `FlutterSecureStorage`؛ تستخدم `saveToken` الدالة `_storage.write(key: 'token', value: token)` وتستخدم `readToken` الدالة `_storage.read(key: 'token')`.\n\nيطلب DioClient (معطى) الدالة `readToken()` للترويسة."
+      },
+      "files": {
+        "lib/data/auth_remote_data_source.dart": "edit",
+        "lib/data/auth_local_data_source.dart": "edit",
+        "lib/core/dio_client.dart": "readonly",
+        "lib/models/user_model.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/services/auth_service.dart",
+        "lib/data/auth_remote_data_source.dart",
+        "lib/data/auth_local_data_source.dart"
+      ],
+      "checks": [
+        "s4-aremote-dio",
+        "s4-aremote-post",
+        "s4-remote-no-storage",
+        "s4-alocal-dep",
+        "s4-alocal-write",
+        "s4-alocal-keys",
+        "s4-ads-login"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s4-auth-repo",
+      "title": {
+        "en": "AuthRepository",
+        "ar": "AuthRepository"
+      },
+      "instructions": {
+        "en": "`AuthRepository(this._remote, this._local)`. `login` calls the remote, saves the token through the local source, and returns the user.\n\nRun, then open **Device Storage** and compare: the old prefs file showed the token in plain text; the secure file shows only simulated ciphertext.",
+        "ar": "`AuthRepository(this._remote, this._local)`. تستدعي `login` المصدر البعيد، وتحفظ الرمز عبر المصدر المحلي، وتعيد المستخدم.\n\nشغّل، ثم افتح **تخزين الجهاز** وقارن: ملف prefs القديم أظهر الرمز نصاً واضحاً؛ والملف الآمن يُظهر نصاً مشفراً محاكى فقط."
+      },
+      "files": {
+        "lib/repositories/auth_repository.dart": "edit",
+        "lib/data/auth_remote_data_source.dart": "readonly",
+        "lib/data/auth_local_data_source.dart": "readonly",
+        "lib/core/dio_client.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/repositories/auth_repository.dart"
+      ],
+      "checks": [
+        "s4-arepo-remote",
+        "s4-arepo-local",
+        "s4-arepo-no-dio",
+        "s4-arepo-calls-remote",
+        "s4-arepo-saves",
+        "s4-token-keys",
+        "s4-auth-header",
+        "s4-arepo-login"
+      ],
+      "scenario": "login_ok",
+      "panels": [
+        "storageCompare"
+      ]
+    },
+    {
+      "id": "s4-sessions-ds",
+      "title": {
+        "en": "Sessions data sources",
+        "ar": "مصادر بيانات الجلسات"
+      },
+      "instructions": {
+        "en": "- **SessionsRemoteDataSource**: `fetchToday()` (GET, no cache) and `checkIn(sessionId, checkedAt)` posting `{'checkedAt': checkedAt}` to `/sessions/$sessionId/check-in`.\n- **SessionsLocalDataSource** (SharedPreferences): `cacheSessions`/`readCached` for the list, `enqueueCheckIn`/`pendingCheckIns`/`clearPending` for the offline queue, a JSON list under one key.",
+        "ar": "- **SessionsRemoteDataSource**: `fetchToday()` (GET بلا تخزين) و`checkIn(sessionId, checkedAt)` التي ترسل `{'checkedAt': checkedAt}` إلى `/sessions/$sessionId/check-in`.\n- **SessionsLocalDataSource** (SharedPreferences): `cacheSessions`/`readCached` للقائمة، و`enqueueCheckIn`/`pendingCheckIns`/`clearPending` لطابور العمل دون اتصال، قائمة JSON تحت مفتاح واحد."
+      },
+      "files": {
+        "lib/data/sessions_remote_data_source.dart": "edit",
+        "lib/data/sessions_local_data_source.dart": "edit",
+        "lib/models/session_model.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/services/sessions_service.dart",
+        "lib/data/sessions_remote_data_source.dart",
+        "lib/data/sessions_local_data_source.dart"
+      ],
+      "checks": [
+        "s4-sremote-dio",
+        "s4-sremote-get",
+        "s4-sremote-post",
+        "s4-remote-no-storage",
+        "s4-slocal-prefs",
+        "s4-slocal-cache-keys",
+        "s4-slocal-queue-keys",
+        "s4-slocal-clear",
+        "s4-sds-load"
+      ],
+      "scenario": "sessions_load"
+    },
+    {
+      "id": "s4-sessions-repo",
+      "title": {
+        "en": "SessionsRepository: cache, queue, sync",
+        "ar": "SessionsRepository: تخزين وطابور ومزامنة"
+      },
+      "instructions": {
+        "en": "- `getToday()`: the try/catch from SessionsService, now calling `_remote.fetchToday()`, `_local.cacheSessions(...)` and `_local.readCached()`.\n- `checkIn(id)`: try the remote; `on DioException` for a connection error, `enqueueCheckIn` and return false.\n- `syncPending()`: send every `pendingCheckIns()` item, then `clearPending()`, return the count.\n\nTry **Offline** with *Check in*, then go **Online** and run *Sync*.",
+        "ar": "- `getToday()`: كتلة try/catch من SessionsService، تستدعي الآن `_remote.fetchToday()` و`_local.cacheSessions(...)` و`_local.readCached()`.\n- `checkIn(id)`: جرّب المصدر البعيد؛ وفي `on DioException` لخطأ اتصال استدعِ `enqueueCheckIn` وأعد false.\n- `syncPending()`: أرسل كل عنصر من `pendingCheckIns()`، ثم `clearPending()`، وأعد العدد.\n\nجرّب **غير متصل** مع *تسجيل الحضور*، ثم **متصل** وشغّل *المزامنة*."
+      },
+      "files": {
+        "lib/repositories/sessions_repository.dart": "edit",
+        "lib/data/sessions_remote_data_source.dart": "readonly",
+        "lib/data/sessions_local_data_source.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/repositories/sessions_repository.dart"
+      ],
+      "checks": [
+        "s4-srepo-remote",
+        "s4-srepo-local",
+        "s4-srepo-no-dio",
+        "s4-srepo-fetch",
+        "s4-srepo-caches",
+        "s4-srepo-catches",
+        "s4-srepo-checkin-catches",
+        "s4-srepo-enqueue",
+        "s4-srepo-sync-reads",
+        "s4-srepo-sync-sends",
+        "s4-srepo-sync-clears",
+        "s4-srepo-offline",
+        "s4-srepo-queue",
+        "s4-srepo-sync"
+      ],
+      "scenario": "checkin"
+    },
+    {
+      "id": "s4-bloc-di",
+      "title": {
+        "en": "Blocs on repositories, new wiring",
+        "ar": "Blocs على المستودعات وربط جديد"
+      },
+      "instructions": {
+        "en": "- AuthBloc takes **AuthRepository**; SessionsBloc takes **SessionsRepository** and handles `CheckInPressed` (CheckInSuccess / CheckInQueued) and `SyncPendingRequested` (SyncCompleted).\n- injection.dart: register FlutterSecureStorage, the four data sources and the two repositories; `Dio` is now `DioClient(getIt()).dio` with AuthLocalDataSource. Drop the old services.",
+        "ar": "- يأخذ AuthBloc المستودع **AuthRepository**؛ ويأخذ SessionsBloc المستودع **SessionsRepository** ويعالج `CheckInPressed` (CheckInSuccess / CheckInQueued) و`SyncPendingRequested` (SyncCompleted).\n- injection.dart: سجّل FlutterSecureStorage ومصادر البيانات الأربعة والمستودعين؛ صار `Dio` الآن `DioClient(getIt()).dio` مع AuthLocalDataSource. احذف الخدمات القديمة."
+      },
+      "files": {
+        "lib/bloc/auth_bloc.dart": "edit",
+        "lib/bloc/sessions_bloc.dart": "edit",
+        "lib/core/injection.dart": "edit",
+        "lib/bloc/sessions_event.dart": "readonly",
+        "lib/bloc/sessions_state.dart": "readonly",
+        "lib/pages/sessions_page.dart": "readonly",
+        "lib/repositories/auth_repository.dart": "readonly",
+        "lib/repositories/sessions_repository.dart": "readonly",
+        "lib/core/dio_client.dart": "readonly",
+        "lib/main.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/bloc/auth_bloc.dart",
+        "lib/bloc/sessions_bloc.dart",
+        "lib/core/injection.dart"
+      ],
+      "checks": [
+        "s4-abloc-repo",
+        "s4-sbloc-repo",
+        "s4-sbloc-calls-checkin",
+        "s4-sbloc-calls-sync",
+        "s4-sbloc-checkin",
+        "s4-sbloc-sync",
+        "s4-di-no-services",
+        "s4-di-secure",
+        "s4-di-alocal",
+        "s4-di-aremote",
+        "s4-di-arepo",
+        "s4-di-sremote",
+        "s4-di-slocal",
+        "s4-di-srepo",
+        "s4-di-authbloc",
+        "s4-di-sessionsbloc",
+        "s4-di-complete",
+        "s4-di-login",
+        "s4-di-checkin",
+        "s4-di-sync"
+      ],
+      "scenario": "sync",
+      "done": {
+        "en": "Each class has one job. Next stage adds a domain layer the UI can depend on without knowing about JSON or Dio.",
+        "ar": "لكل صنف مهمة واحدة. المرحلة القادمة تضيف طبقة domain يعتمد عليها الواجهة دون معرفة JSON أو Dio."
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "login_ok",
+      "title": {
+        "en": "Log in (correct password)",
+        "ar": "تسجيل الدخول (كلمة مرور صحيحة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "hader123"
+      },
+      "expect": [
+        {
+          "step": "s4-auth-ds",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The login request did not succeed. Last error: {error}",
+            "ar": "لم ينجح طلب الدخول. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s4-pub",
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s4-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "repo",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s4-bloc-di",
+          "gate": [
+            "s4-abloc-repo"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s4-auth-repo",
+          "gate": [
+            "s4-arepo-calls-remote"
+          ]
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s4-auth-ds",
+          "gate": [
+            "s4-aremote-post"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/data/auth_remote_data_source.dart",
+              "class": "AuthRemoteDataSource",
+              "method": "login"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "(token, UserModel)",
+          "step": "s4-auth-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "saveToken(token)",
+          "step": "s4-auth-repo",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-arepo-saves"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": {
+            "en": "secure write('{key}')",
+            "ar": "كتابة آمنة ('{key}')"
+          },
+          "step": "s4-auth-ds",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-alocal-dep"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/data/auth_local_data_source.dart",
+              "class": "AuthLocalDataSource",
+              "method": "saveToken"
+            },
+            "store": "secure",
+            "value": "response.token"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s4-auth-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s4-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-auth-repo",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-auth-repo",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s4-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "LoginPage",
+        "bloc": "AuthBloc",
+        "repo": "AuthRepository",
+        "remote": "AuthRemoteDataSource",
+        "local": "AuthLocalDataSource",
+        "storage": "FlutterSecureStorage"
+      }
+    },
+    {
+      "id": "login_wrong",
+      "title": {
+        "en": "Log in (wrong password)",
+        "ar": "تسجيل الدخول (كلمة مرور خاطئة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "wrong-pass"
+      },
+      "expect": [
+        {
+          "step": "s4-auth-ds",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "error"
+          ],
+          "reason": {
+            "en": "A wrong password must end in an error.",
+            "ar": "يجب أن تنتهي كلمة المرور الخاطئة بخطأ."
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s4-pub",
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s4-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "repo",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s4-bloc-di",
+          "gate": [
+            "s4-abloc-repo"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s4-auth-repo",
+          "gate": [
+            "s4-arepo-calls-remote"
+          ]
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s4-auth-ds",
+          "gate": [
+            "s4-aremote-post"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/data/auth_remote_data_source.dart",
+              "class": "AuthRemoteDataSource",
+              "method": "login"
+            },
+            "expect": 401
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "(token, UserModel)",
+          "step": "s4-auth-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "saveToken(token)",
+          "step": "s4-auth-repo",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-arepo-saves"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": {
+            "en": "secure write('{key}')",
+            "ar": "كتابة آمنة ('{key}')"
+          },
+          "step": "s4-auth-ds",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-alocal-dep"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/data/auth_local_data_source.dart",
+              "class": "AuthLocalDataSource",
+              "method": "saveToken"
+            },
+            "store": "secure",
+            "value": "response.token"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s4-auth-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s4-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-auth-repo",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-auth-repo",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s4-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "LoginPage",
+        "bloc": "AuthBloc",
+        "repo": "AuthRepository",
+        "remote": "AuthRemoteDataSource",
+        "local": "AuthLocalDataSource",
+        "storage": "FlutterSecureStorage"
+      }
+    },
+    {
+      "id": "sessions_load",
+      "title": {
+        "en": "Load today's sessions",
+        "ar": "تحميل جلسات اليوم"
+      },
+      "setup": [
+        "login_ok"
+      ],
+      "expect": [
+        {
+          "step": "s4-sessions-ds",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "GET /sessions/today did not succeed. Last error: {error}",
+            "ar": "لم ينجح GET /sessions/today. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoadSessions)",
+          "step": "s4-pub",
+          "console": [
+            {
+              "en": "SessionsPage.initState → add(LoadSessions)",
+              "ar": "SessionsPage.initState ← add(LoadSessions)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoading",
+          "step": "s4-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "repo",
+          "kind": "call",
+          "label": "getToday()",
+          "step": "s4-bloc-di",
+          "gate": [
+            "s4-sbloc-repo"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "fetchToday()",
+          "step": "s4-sessions-repo",
+          "gate": [
+            "s4-srepo-fetch"
+          ]
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "GET /sessions/today",
+          "step": "s4-sessions-ds",
+          "gate": [
+            "s4-sremote-get"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/data/sessions_remote_data_source.dart",
+              "class": "SessionsRemoteDataSource",
+              "method": "fetchToday"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "cacheSessions(sessions)",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-srepo-caches"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s4-sessions-ds",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "cacheSessions"
+            },
+            "store": "prefs",
+            "value": "response"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s4-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "readCached()",
+          "step": "s4-sessions-repo",
+          "when": [
+            "error"
+          ],
+          "gate": [
+            "s4-srepo-catches"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "read",
+          "label": "getString('{key}')",
+          "step": "s4-sessions-ds",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "read",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "readCached"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "cached ({count})",
+            "ar": "من النسخة المخزنة ({count})"
+          },
+          "step": "s4-sessions-repo",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s4-pub",
+          "when": [
+            "hit"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-sessions-repo",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s4-pub",
+          "when": [
+            "miss"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "repo": "SessionsRepository",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    },
+    {
+      "id": "sessions_cached",
+      "title": {
+        "en": "Load sessions after a previous online load",
+        "ar": "تحميل الجلسات بعد تحميل سابق مع الاتصال"
+      },
+      "setup": [
+        "login_ok",
+        "sessions_load"
+      ],
+      "expect": [
+        {
+          "step": "s4-sessions-ds",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ]
+        },
+        {
+          "step": "s4-sessions-repo",
+          "when": [
+            "offline"
+          ],
+          "conds": [
+            "hit"
+          ],
+          "reason": {
+            "en": "Offline, the cache read found nothing, though sessions were loaded online before. Last error: {error}",
+            "ar": "دون اتصال لم تجد قراءة النسخة المخزنة شيئاً، رغم تحميل الجلسات سابقاً مع الاتصال. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoadSessions)",
+          "step": "s4-pub",
+          "console": [
+            {
+              "en": "SessionsPage.initState → add(LoadSessions)",
+              "ar": "SessionsPage.initState ← add(LoadSessions)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoading",
+          "step": "s4-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "repo",
+          "kind": "call",
+          "label": "getToday()",
+          "step": "s4-bloc-di",
+          "gate": [
+            "s4-sbloc-repo"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "fetchToday()",
+          "step": "s4-sessions-repo",
+          "gate": [
+            "s4-srepo-fetch"
+          ]
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "GET /sessions/today",
+          "step": "s4-sessions-ds",
+          "gate": [
+            "s4-sremote-get"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/data/sessions_remote_data_source.dart",
+              "class": "SessionsRemoteDataSource",
+              "method": "fetchToday"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "cacheSessions(sessions)",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-srepo-caches"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s4-sessions-ds",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "cacheSessions"
+            },
+            "store": "prefs",
+            "value": "response"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s4-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "readCached()",
+          "step": "s4-sessions-repo",
+          "when": [
+            "error"
+          ],
+          "gate": [
+            "s4-srepo-catches"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "read",
+          "label": "getString('{key}')",
+          "step": "s4-sessions-ds",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "read",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "readCached"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "cached ({count})",
+            "ar": "من النسخة المخزنة ({count})"
+          },
+          "step": "s4-sessions-repo",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s4-pub",
+          "when": [
+            "hit"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-sessions-repo",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s4-pub",
+          "when": [
+            "miss"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "repo": "SessionsRepository",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    },
+    {
+      "id": "checkin",
+      "title": {
+        "en": "Check in to Software Architecture (s2)",
+        "ar": "تسجيل الحضور في Software Architecture (s2)"
+      },
+      "setup": [
+        "login_ok"
+      ],
+      "inputs": {
+        "sessionId": "s2",
+        "id": "s2",
+        "checkedAt": "2026-12-11T09:58:00.000Z"
+      },
+      "expect": [
+        {
+          "step": "s4-sessions-ds",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The check-in request did not succeed. Last error: {error}",
+            "ar": "لم ينجح طلب تسجيل الحضور. آخر خطأ: {error}"
+          }
+        },
+        {
+          "step": "s4-sessions-repo",
+          "when": [
+            "offline"
+          ],
+          "conds": [
+            "queued"
+          ],
+          "reason": {
+            "en": "Offline, the check-in was not saved to the queue. Last error: {error}",
+            "ar": "دون اتصال لم يُحفظ تسجيل الحضور في الطابور. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(CheckInPressed('{sessionId}'))",
+          "step": "s4-pub",
+          "console": [
+            {
+              "en": "SessionsPage: tap \"Check in\" on {sessionId}",
+              "ar": "SessionsPage: ضغط \"Check in\" على {sessionId}"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "repo",
+          "kind": "call",
+          "label": "checkIn('{sessionId}')",
+          "step": "s4-bloc-di",
+          "gate": [
+            "s4-sbloc-calls-checkin"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "checkIn('{sessionId}', checkedAt)",
+          "step": "s4-sessions-repo"
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /sessions/{sessionId}/check-in",
+          "step": "s4-sessions-ds",
+          "gate": [
+            "s4-sremote-post"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/data/sessions_remote_data_source.dart",
+              "class": "SessionsRemoteDataSource",
+              "method": "checkIn"
+            },
+            "expect": 201
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "201",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "true",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "CheckInSuccess",
+          "step": "s4-bloc-di",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "CheckInPressed",
+            "phase": "success",
+            "state": "CheckInSuccess"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "enqueueCheckIn('{sessionId}', checkedAt)",
+          "step": "s4-sessions-repo",
+          "when": [
+            "offline"
+          ],
+          "gate": [
+            "s4-srepo-checkin-catches",
+            "s4-srepo-enqueue"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": {
+            "en": "setString('{key}') queue: {count}",
+            "ar": "setString('{key}') الطابور: {count}"
+          },
+          "step": "s4-sessions-ds",
+          "when": [
+            "offline"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "enqueue",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "enqueueCheckIn"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "false",
+          "step": "s4-sessions-repo",
+          "when": [
+            "offline"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "CheckInQueued",
+          "step": "s4-bloc-di",
+          "when": [
+            "offline"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "CheckInPressed",
+            "phase": "success",
+            "state": "CheckInQueued"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-sessions-repo",
+          "when": [
+            "online",
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-sessions-repo",
+          "when": [
+            "online",
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s4-bloc-di",
+          "when": [
+            "online",
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "CheckInPressed",
+            "phase": "failure",
+            "state": "SessionsError"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "repo": "SessionsRepository",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    },
+    {
+      "id": "sync",
+      "title": {
+        "en": "Sync check-ins made offline",
+        "ar": "مزامنة عمليات الحضور دون اتصال"
+      },
+      "setup": [
+        "login_ok",
+        "checkin@offline"
+      ],
+      "inputs": {
+        "sessionId": "s2",
+        "id": "s2",
+        "checkedAt": "2026-12-11T09:58:00.000Z"
+      },
+      "expect": [
+        {
+          "step": "s4-sessions-repo",
+          "when": [
+            "online",
+            "queued"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The queued check-in was not accepted by the server. Last error: {error}",
+            "ar": "لم يقبل الخادم تسجيل الحضور المنتظر. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(SyncPendingRequested)",
+          "step": "s4-pub",
+          "console": [
+            {
+              "en": "SessionsPage: tap sync",
+              "ar": "SessionsPage: ضغط المزامنة"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "repo",
+          "kind": "call",
+          "label": "syncPending()",
+          "step": "s4-bloc-di",
+          "gate": [
+            "s4-sbloc-calls-sync"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "pendingCheckIns()",
+          "step": "s4-sessions-repo",
+          "gate": [
+            "s4-srepo-sync-reads"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "read",
+          "label": {
+            "en": "getString('{key}') → {count} queued",
+            "ar": "getString('{key}') ← {count} منتظر"
+          },
+          "step": "s4-sessions-ds",
+          "action": {
+            "type": "storage",
+            "op": "drain",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "pendingCheckIns"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "for each queued",
+          "step": "s4-sessions-repo",
+          "action": {
+            "type": "forEachQueued",
+            "hops": [
+              {
+                "from": "repo",
+                "to": "remote",
+                "kind": "call",
+                "label": "checkIn('{sessionId}', '{checkedAt}')",
+                "step": "s4-sessions-repo",
+                "gate": [
+                  "s4-srepo-sync-sends"
+                ]
+              },
+              {
+                "from": "remote",
+                "to": "server",
+                "kind": "request",
+                "label": "POST /sessions/{sessionId}/check-in",
+                "step": "s4-sessions-ds",
+                "action": {
+                  "type": "http",
+                  "ref": {
+                    "file": "lib/data/sessions_remote_data_source.dart",
+                    "class": "SessionsRemoteDataSource",
+                    "method": "checkIn"
+                  },
+                  "expect": 201
+                }
+              }
+            ]
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "clearPending()",
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s4-srepo-sync-clears"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "remove('{key}')",
+          "step": "s4-sessions-ds",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "clear",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "clearPending"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "sent count",
+            "ar": "عدد المُرسل"
+          },
+          "step": "s4-sessions-repo",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SyncCompleted",
+          "step": "s4-bloc-di",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "SyncPendingRequested",
+            "phase": "success",
+            "state": "SyncCompleted"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "clearPending()",
+          "step": "s4-sessions-repo",
+          "when": [
+            "empty"
+          ],
+          "gate": [
+            "s4-srepo-sync-clears"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "remove('{key}')",
+          "step": "s4-sessions-ds",
+          "when": [
+            "empty"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "clear",
+            "ref": {
+              "file": "lib/data/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "clearPending"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "sent count",
+            "ar": "عدد المُرسل"
+          },
+          "step": "s4-sessions-repo",
+          "when": [
+            "empty"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SyncCompleted",
+          "step": "s4-bloc-di",
+          "when": [
+            "empty"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "SyncPendingRequested",
+            "phase": "success",
+            "state": "SyncCompleted"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-sessions-repo",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s4-sessions-repo",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s4-bloc-di",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "SyncPendingRequested",
+            "phase": "failure",
+            "state": "SessionsError"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "repo": "SessionsRepository",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    }
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage / SessionsPage",
+    "bloc": "AuthBloc / SessionsBloc",
+    "repo": "AuthRepository / SessionsRepository",
+    "remote": "AuthRemoteDataSource / SessionsRemoteDataSource",
+    "local": "AuthLocalDataSource / SessionsLocalDataSource",
+    "server": "api.hader.test",
+    "storage": "FlutterSecureStorage / SharedPreferences"
+  }
+}

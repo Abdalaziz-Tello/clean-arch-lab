@@ -1,0 +1,1 @@
+{ "step": "s2-ui", "description": "page still calls AuthService directly", "expect": [{ "check": "s2-ui-no-service", "status": "fail", "message": "still imports AuthService" }, { "check": "s2-ui-adds", "status": "fail" }], "stop": "LoginPressed" }

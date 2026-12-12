@@ -1,0 +1,40 @@
+{
+  "stageId": "stage2",
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "usecase": "LoginUseCase",
+    "repo": "AuthRepository",
+    "service": "AuthService",
+    "remote": "AuthRemoteDataSource",
+    "local": "AuthLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "LoginSubmitted"
+    },
+    {
+      "from": "bloc",
+      "to": "service",
+      "kind": "call",
+      "status": "fail",
+      "label": "login(email, password)"
+    }
+  ],
+  "stoppedAt": {
+    "node": "bloc",
+    "reason": "ProviderNotFoundException: AuthService is not provided above AuthBloc"
+  }
+}

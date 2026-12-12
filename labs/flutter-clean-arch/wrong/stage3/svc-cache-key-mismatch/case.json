@@ -1,0 +1,1 @@
+{ "step": "s3-service", "description": "cache written and read under different keys", "scenario": "sessions_cached", "online": false, "expect": [{ "check": "s3-svc-cache-keys", "status": "fail", "message": "prefs:'sessions'" }, { "check": "s3-svc-offline", "status": "fail", "message": "found nothing" }], "stop": "found nothing" }

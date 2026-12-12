@@ -1,0 +1,1 @@
+{ "step": "s2-service", "description": "jsonDecode on response.data that dio already decoded", "expect": [{ "check": "s2-svc-ok", "status": "fail", "message": "already decoded" }], "stop": "is not a subtype of type 'String'" }

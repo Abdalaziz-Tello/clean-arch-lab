@@ -1,0 +1,1 @@
+{"step": "s4-sessions-repo", "description": "offline check-in throws instead of being queued", "scenario": "checkin", "online": false, "expect": [{"check": "s4-srepo-checkin-catches", "status": "fail", "message": "lost"}, {"check": "s4-srepo-queue", "status": "fail"}], "stop": "lost"}

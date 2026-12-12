@@ -1,0 +1,103 @@
+{
+  "stageId": "stage4",
+  "nodes": [
+    "ui",
+    "bloc",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionPage",
+    "bloc": "CheckInBloc",
+    "usecase": "CheckInUseCase",
+    "repo": "CheckInRepository",
+    "service": "SessionService",
+    "remote": "SessionRemoteDataSource",
+    "local": "SessionLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "CheckInPressed(s2)"
+    },
+    {
+      "from": "bloc",
+      "to": "repo",
+      "kind": "call",
+      "status": "ok",
+      "label": "checkIn(s2)"
+    },
+    {
+      "from": "repo",
+      "to": "remote",
+      "kind": "call",
+      "status": "ok",
+      "label": "postCheckIn(s2)"
+    },
+    {
+      "from": "remote",
+      "to": "server",
+      "kind": "request",
+      "status": "fail",
+      "label": "POST /sessions/s2/check-in ✕ offline",
+      "packetId": "c1"
+    },
+    {
+      "from": "remote",
+      "to": "repo",
+      "kind": "return",
+      "status": "fail",
+      "label": "DioException [connection error]"
+    },
+    {
+      "from": "repo",
+      "to": "local",
+      "kind": "call",
+      "status": "ok",
+      "label": "queueCheckIn(s2)"
+    },
+    {
+      "from": "local",
+      "to": "storage",
+      "kind": "write",
+      "status": "ok",
+      "label": "pending_check_ins +1"
+    },
+    {
+      "from": "storage",
+      "to": "local",
+      "kind": "return",
+      "status": "ok",
+      "label": "saved"
+    },
+    {
+      "from": "local",
+      "to": "repo",
+      "kind": "return",
+      "status": "ok",
+      "label": "queued"
+    },
+    {
+      "from": "repo",
+      "to": "bloc",
+      "kind": "return",
+      "status": "ok",
+      "label": "CheckIn(s2, pending)"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "CheckInQueued"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{ "step": "s2-service", "description": "service creates its own Dio instead of receiving the configured one", "expect": [{ "check": "s2-svc-dep", "status": "fail", "message": "must receive a Dio" }] }

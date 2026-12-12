@@ -1,0 +1,1 @@
+{"step": "s5-usecases", "description": "use case catches DioException, so the domain imports dio", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-domain-pure", "status": "fail", "message": "package:dio"}]}

@@ -1,0 +1,1 @@
+{ "step": "s2-events", "description": "LoginPressed does not extend AuthEvent", "expect": [{ "check": "s2-ev-login", "status": "fail", "message": "extends AuthEvent" }] }

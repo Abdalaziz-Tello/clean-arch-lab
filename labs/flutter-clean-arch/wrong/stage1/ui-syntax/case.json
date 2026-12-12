@@ -1,0 +1,1 @@
+{ "step": "s1-ui", "description": "a missing semicolon makes every check on the file unverified, never passed", "expect": [{ "check": "s1-ui-calls-login", "status": "unverified" }, { "check": "s1-ui-setstate", "status": "unverified" }], "stop": "Compilation failed" }

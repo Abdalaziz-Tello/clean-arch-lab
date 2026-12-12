@@ -1,0 +1,1 @@
+{"step": "s4-auth-repo", "description": "repository posts with Dio itself, skipping the remote data source", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-arepo-no-dio", "status": "fail", "message": "must not hold Dio"}, {"check": "s4-arepo-calls-remote", "status": "fail"}], "stop": "never calls login()"}

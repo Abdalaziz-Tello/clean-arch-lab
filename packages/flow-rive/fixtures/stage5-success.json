@@ -1,0 +1,98 @@
+{
+  "stageId": "stage5",
+  "nodes": [
+    "ui",
+    "bloc",
+    "usecase",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionPage",
+    "bloc": "CheckInBloc",
+    "usecase": "CheckInUseCase",
+    "repo": "CheckInRepository",
+    "service": "SessionService",
+    "remote": "SessionRemoteDataSource",
+    "local": "SessionLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "CheckInPressed(s2)"
+    },
+    {
+      "from": "bloc",
+      "to": "usecase",
+      "kind": "call",
+      "status": "ok",
+      "label": "call(s2)"
+    },
+    {
+      "from": "usecase",
+      "to": "repo",
+      "kind": "call",
+      "status": "ok",
+      "label": "checkIn(s2)"
+    },
+    {
+      "from": "repo",
+      "to": "remote",
+      "kind": "call",
+      "status": "ok",
+      "label": "postCheckIn(s2)"
+    },
+    {
+      "from": "remote",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "POST /sessions/s2/check-in",
+      "packetId": "c1"
+    },
+    {
+      "from": "server",
+      "to": "remote",
+      "kind": "response",
+      "status": "ok",
+      "label": "201 Created",
+      "packetId": "c1"
+    },
+    {
+      "from": "remote",
+      "to": "repo",
+      "kind": "return",
+      "status": "ok",
+      "label": "CheckInModel"
+    },
+    {
+      "from": "repo",
+      "to": "usecase",
+      "kind": "return",
+      "status": "ok",
+      "label": "Right(CheckIn)"
+    },
+    {
+      "from": "usecase",
+      "to": "bloc",
+      "kind": "return",
+      "status": "ok",
+      "label": "Right(CheckIn)"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "CheckedIn"
+    }
+  ]
+}

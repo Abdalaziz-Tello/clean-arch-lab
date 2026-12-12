@@ -1,0 +1,184 @@
+<Rive version="1" kind="fragment">
+    <!--
+      The data contract of flow.riv. The renderer (packages/flow-rive) writes these by name;
+      ids are private to the file. Every stage artboard binds the Flow view model.
+    -->
+
+    <!-- ===== enums ===== -->
+    <DataEnumCustom name="NodeState" id="0:10">
+        <DataEnumValue key="idle" value="Idle" id="0:40"/>
+        <DataEnumValue key="pending" value="Pending" id="0:41"/>
+        <DataEnumValue key="active" value="Active" id="0:42"/>
+        <DataEnumValue key="reached" value="Reached" id="0:43"/>
+        <DataEnumValue key="error" value="Error" id="0:44"/>
+    </DataEnumCustom>
+
+    <DataEnumCustom name="PacketKind" id="0:11">
+        <DataEnumValue key="none" value="None" id="0:45"/>
+        <DataEnumValue key="call" value="Call" id="0:46"/>
+        <DataEnumValue key="return" value="Return" id="0:47"/>
+        <DataEnumValue key="request" value="Request" id="0:48"/>
+        <DataEnumValue key="response" value="Response" id="0:49"/>
+        <DataEnumValue key="read" value="Read" id="0:50"/>
+        <DataEnumValue key="write" value="Write" id="0:51"/>
+    </DataEnumCustom>
+
+    <DataEnumCustom name="PacketStatus" id="0:12">
+        <DataEnumValue key="ok" value="OK" id="0:52"/>
+        <DataEnumValue key="fail" value="Fail" id="0:53"/>
+    </DataEnumCustom>
+
+    <!-- ===== fonts (tools/build_fonts.py; OFL 1.1) ===== -->
+    <FontAsset file="fonts/FlowMono-Regular.ttf" name="Flow Mono" id="0:20"/>
+    <FontAsset file="fonts/FlowMono-SemiBold.ttf" name="Flow Mono SemiBold" id="0:21"/>
+
+    <!-- ===== converters ===== -->
+    <!-- the packet glides to each new packetX/packetY over hopSeconds; hopSeconds 0 jumps -->
+    <DataConverterInterpolator interpolationType="cubic" duration="0.7" name="Travel" id="0:30">
+        <CubicEaseInterpolator x1="0.45" y1="0" x2="0.3" y2="1"/>
+        <DataBindContext sourcePathIds="0:200-0:213" propertyKey="756"/>
+    </DataConverterInterpolator>
+    <!-- a boolean into opacity: true 1, false 0 -->
+    <DataConverterToNumber name="Bool to opacity" id="0:31"/>
+
+    <!-- ===== Node: one layer box ===== -->
+    <ViewModel defaultInstanceId="0:110" name="Node" id="0:100">
+        <ViewModelPropertyString componentProps="1" name="role" id="0:101"/>
+        <ViewModelPropertyString componentProps="1" name="label" id="0:102"/>
+        <ViewModelPropertyEnumCustom componentProps="1" enumId="0:10" name="state" id="0:103"/>
+        <ViewModelPropertyString componentProps="1" name="badge" id="0:104"/>
+        <!-- light theme colours (set on every node with Flow/light) -->
+        <ViewModelPropertyBoolean componentProps="1" name="light" id="0:105"/>
+
+        <ViewModelInstance exports="true" name="Default" id="0:110">
+            <ViewModelInstanceString propertyValue="Layer" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="Name" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="ui" id="0:111">
+            <ViewModelInstanceString propertyValue="UI" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="LoginPage" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="bloc" id="0:112">
+            <ViewModelInstanceString propertyValue="Bloc" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="AuthBloc" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="usecase" id="0:113">
+            <ViewModelInstanceString propertyValue="Use case" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="LoginUseCase" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="repo" id="0:114">
+            <ViewModelInstanceString propertyValue="Repository" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="AuthRepository" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="service" id="0:115">
+            <ViewModelInstanceString propertyValue="Service" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="AuthService" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="remote" id="0:116">
+            <ViewModelInstanceString propertyValue="Remote source" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="AuthRemoteDataSource" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="local" id="0:117">
+            <ViewModelInstanceString propertyValue="Local source" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="AuthLocalDataSource" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="server" id="0:118">
+            <ViewModelInstanceString propertyValue="Server" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="api.example.com" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+        <ViewModelInstance exports="true" name="storage" id="0:119">
+            <ViewModelInstanceString propertyValue="Storage" viewModelPropertyId="0:101"/>
+            <ViewModelInstanceString propertyValue="SharedPreferences" viewModelPropertyId="0:102"/>
+            <ViewModelInstanceEnum propertyValue="0:40" viewModelPropertyId="0:103"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:104"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:105"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- ===== Packet: what travels along an edge ===== -->
+    <ViewModel defaultInstanceId="0:130" name="Packet" id="0:120">
+        <ViewModelPropertyEnumCustom componentProps="1" enumId="0:11" name="kind" id="0:121"/>
+        <ViewModelPropertyEnumCustom componentProps="1" enumId="0:12" name="status" id="0:122"/>
+        <ViewModelPropertyString componentProps="1" name="label" id="0:123"/>
+        <!-- reduced motion: a failing packet turns red without shaking -->
+        <ViewModelPropertyBoolean componentProps="1" name="still" id="0:124"/>
+        <!-- the edge is not horizontal: the label goes beside the packet, not above it -->
+        <ViewModelPropertyBoolean componentProps="1" name="labelBeside" id="0:125"/>
+        <!-- light theme colours -->
+        <ViewModelPropertyBoolean componentProps="1" name="light" id="0:126"/>
+
+        <ViewModelInstance exports="true" name="Default" id="0:130">
+            <ViewModelInstanceEnum propertyValue="0:45" viewModelPropertyId="0:121"/>
+            <ViewModelInstanceEnum propertyValue="0:52" viewModelPropertyId="0:122"/>
+            <ViewModelInstanceString propertyValue="" viewModelPropertyId="0:123"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:124"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:125"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:126"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- ===== Flow: what each stage artboard binds ===== -->
+    <ViewModel defaultInstanceId="0:250" name="Flow" id="0:200">
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="ui" id="0:201"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="bloc" id="0:202"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="usecase" id="0:203"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="repo" id="0:204"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="service" id="0:205"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="remote" id="0:206"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="local" id="0:207"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="server" id="0:208"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:100" name="storage" id="0:209"/>
+        <ViewModelPropertyViewModel viewModelReferenceId="0:120" name="packet" id="0:210"/>
+        <ViewModelPropertyNumber name="packetX" id="0:211"/>
+        <ViewModelPropertyNumber name="packetY" id="0:212"/>
+        <ViewModelPropertyNumber name="hopSeconds" id="0:213"/>
+        <ViewModelPropertyBoolean name="linkDown" id="0:214"/>
+        <!-- light theme: edges and lanes (nodes and packet have their own light) -->
+        <ViewModelPropertyBoolean name="light" id="0:215"/>
+
+        <ViewModelInstance exports="true" name="Default" id="0:250">
+            <ViewModelInstanceViewModel propertyValue="0:111" viewModelPropertyId="0:201"/>
+            <ViewModelInstanceViewModel propertyValue="0:112" viewModelPropertyId="0:202"/>
+            <ViewModelInstanceViewModel propertyValue="0:113" viewModelPropertyId="0:203"/>
+            <ViewModelInstanceViewModel propertyValue="0:114" viewModelPropertyId="0:204"/>
+            <ViewModelInstanceViewModel propertyValue="0:115" viewModelPropertyId="0:205"/>
+            <ViewModelInstanceViewModel propertyValue="0:116" viewModelPropertyId="0:206"/>
+            <ViewModelInstanceViewModel propertyValue="0:117" viewModelPropertyId="0:207"/>
+            <ViewModelInstanceViewModel propertyValue="0:118" viewModelPropertyId="0:208"/>
+            <ViewModelInstanceViewModel propertyValue="0:119" viewModelPropertyId="0:209"/>
+            <ViewModelInstanceViewModel propertyValue="0:130" viewModelPropertyId="0:210"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:211"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:212"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:213"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:214"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:215"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

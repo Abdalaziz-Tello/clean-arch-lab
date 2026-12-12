@@ -1,0 +1,25 @@
+{
+  "stageId": "stage2",
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "usecase": "LoginUseCase",
+    "repo": "AuthRepository",
+    "service": "AuthService",
+    "remote": "AuthRemoteDataSource",
+    "local": "AuthLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [],
+  "stoppedAt": {
+    "node": "ui",
+    "reason": "Error: The getter 'authBloc' isn't defined for the class 'LoginPage'"
+  }
+}

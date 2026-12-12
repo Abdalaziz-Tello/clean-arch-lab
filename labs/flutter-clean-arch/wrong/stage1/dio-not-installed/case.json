@@ -1,0 +1,1 @@
+{"step": "s1-service", "description": "importing dio before flutter pub add dio", "uninstall": ["dio"], "diagnostic": "uri_does_not_exist", "expect": [{"check": "s1-svc-posts", "status": "unverified", "message": "package:dio/dio.dart"}, {"check": "s1-svc-ok", "status": "fail", "message": "Compilation failed"}], "stop": "Compilation failed"}

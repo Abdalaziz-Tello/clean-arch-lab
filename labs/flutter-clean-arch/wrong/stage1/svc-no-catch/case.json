@@ -1,0 +1,1 @@
+{"step": "s1-dio-errors", "description": "no try/catch: the DioException of a 401 leaves the service as is", "scenario": "login_wrong", "expect": [{"check": "s1-svc-catches", "status": "fail", "message": "does not catch DioException"}]}

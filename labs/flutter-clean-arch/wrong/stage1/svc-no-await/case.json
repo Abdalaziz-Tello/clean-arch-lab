@@ -1,0 +1,1 @@
+{"step": "s1-response", "description": "post without await: response is a Future", "expect": [{"check": "s1-resp-ok", "status": "fail", "message": "returns a Future"}], "stop": "await _dio.post"}

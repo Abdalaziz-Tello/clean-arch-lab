@@ -1,0 +1,20 @@
+import { it } from 'vitest';
+import { emptyDevice, type StageId } from '@arch-lab/core';
+import { makeEngine, referenceState, installedThrough } from './harness';
+it.skipIf(!process.env.DEBUG_RUN)('debug run', async () => {
+  const e = await makeEngine();
+  const [stageId, stepId, scenarioId, online] = process.env.DEBUG_RUN!.split(',') as [StageId, string, string, string];
+  const stage = e.stage(stageId);
+  const idx = stage.steps.findIndex((s) => s.id === stepId);
+  const { files } = referenceState(e.lab, stageId, idx);
+  const extra = process.env.DEBUG_DIR ? (await import('./harness')).wrongCases(stageId).find((w) => w.name === process.env.DEBUG_DIR)!.files : {};
+  const r = e.run({ stageId, stepId, files: { ...files, ...extra }, installed: installedThrough(e.lab, stageId, true), online: online !== 'off', scenarioId, device: emptyDevice(), locale: 'en' });
+  console.log(r.checks.map((c) => `${c.status} ${c.id} ${c.message ?? ''}`).join('\n'));
+  console.log(r.trace.hops.map((h) => `${h.from}->${h.to} ${h.kind} ${h.status} ${h.label}`).join('\n'));
+  console.log('STOP', r.trace.stoppedAt);
+  console.log(r.console.map((c) => `[${c.kind}] ${c.text}`).join('\n'));
+  console.log(JSON.stringify(r.packets.map((p) => [p.method, p.url, p.requestHeaders, p.requestBody, p.status])));
+  if (r.compare) console.log(JSON.stringify(r.compare.rows, null, 1));
+  if (r.jobs) console.log(JSON.stringify(r.jobs));
+  console.log('DEVICE', JSON.stringify(r.device));
+});

@@ -1,0 +1,119 @@
+{
+  "stageId": "stage5",
+  "nodes": [
+    "ui",
+    "bloc",
+    "usecase",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionsPage",
+    "bloc": "SessionsBloc",
+    "usecase": "SyncPendingCheckIns",
+    "repo": "SessionsRepositoryImpl",
+    "service": "Service",
+    "remote": "SessionsRemoteDataSource",
+    "local": "SessionsLocalDataSource",
+    "server": "api.hader.test",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "add(SyncPendingRequested)"
+    },
+    {
+      "from": "bloc",
+      "to": "usecase",
+      "kind": "call",
+      "status": "ok",
+      "label": "syncPendingCheckIns()"
+    },
+    {
+      "from": "usecase",
+      "to": "repo",
+      "kind": "call",
+      "status": "ok",
+      "label": "SessionsRepository.syncPending()"
+    },
+    {
+      "from": "repo",
+      "to": "local",
+      "kind": "call",
+      "status": "ok",
+      "label": "pendingCheckIns()"
+    },
+    {
+      "from": "local",
+      "to": "storage",
+      "kind": "read",
+      "status": "ok",
+      "label": "getString('pending_check_ins') → 1 queued"
+    },
+    {
+      "from": "repo",
+      "to": "remote",
+      "kind": "call",
+      "status": "ok",
+      "label": "checkIn('s2', '2026-12-11T09:58:00.000Z')"
+    },
+    {
+      "from": "remote",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "POST /sessions/s2/check-in",
+      "packetId": "p1"
+    },
+    {
+      "from": "server",
+      "to": "remote",
+      "kind": "response",
+      "status": "ok",
+      "label": "201 Created",
+      "packetId": "p1"
+    },
+    {
+      "from": "repo",
+      "to": "local",
+      "kind": "call",
+      "status": "ok",
+      "label": "clearPending()"
+    },
+    {
+      "from": "local",
+      "to": "storage",
+      "kind": "write",
+      "status": "ok",
+      "label": "remove('pending_check_ins')"
+    },
+    {
+      "from": "repo",
+      "to": "usecase",
+      "kind": "return",
+      "status": "ok",
+      "label": "sent count"
+    },
+    {
+      "from": "usecase",
+      "to": "bloc",
+      "kind": "return",
+      "status": "ok",
+      "label": "sent count"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "SyncCompleted"
+    }
+  ]
+}

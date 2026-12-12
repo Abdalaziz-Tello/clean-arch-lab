@@ -1,0 +1,921 @@
+{
+  "id": "stage2",
+  "title": {
+    "en": "2 · Bloc + one shared Dio",
+    "ar": "٢ · Bloc + عميل Dio مشترك"
+  },
+  "intro": {
+    "en": "The page stops talking to the service: a Bloc turns events into states. On the way, the `Dio()` your AuthService built for itself becomes one shared, configured client (base URL, timeout, interceptor) that the service receives.",
+    "ar": "تتوقف الصفحة عن مخاطبة الخدمة: يحوّل Bloc الأحداث إلى حالات. وفي الطريق يصبح `Dio()` الذي بنته AuthService لنفسها عميلاً واحداً مشتركاً ومهيّأً (عنوان أساسي ومهلة ومعترض) تستقبله الخدمة."
+  },
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server"
+  ],
+  "allowedPackages": [
+    "flutter_bloc"
+  ],
+  "files": {
+    "lib/main.dart": {
+      "starter": "starters/stage2/lib/main.dart",
+      "owner": "lab"
+    },
+    "lib/models/user_model.dart": {
+      "starter": "starters/stage1/lib/models/user_model.dart"
+    },
+    "lib/services/auth_service.dart": {
+      "starter": "starters/stage1/lib/services/auth_service.dart"
+    },
+    "lib/core/dio_client.dart": {
+      "starter": "starters/stage2/lib/core/dio_client.dart"
+    },
+    "lib/bloc/auth_event.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_event.dart"
+    },
+    "lib/bloc/auth_state.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_state.dart"
+    },
+    "lib/bloc/auth_bloc.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_bloc.dart"
+    },
+    "lib/pages/login_page.dart": {
+      "starter": "starters/stage1/lib/pages/login_page.dart"
+    }
+  },
+  "checks": [
+    {
+      "id": "s2-bloc-installed",
+      "type": "packageInstalled",
+      "package": "flutter_bloc",
+      "message": {
+        "en": "flutter_bloc is not in pubspec.yaml. Run `flutter pub add flutter_bloc` in the Terminal.",
+        "ar": "حزمة flutter_bloc ليست في pubspec.yaml. نفّذ `flutter pub add flutter_bloc` في الطرفية."
+      }
+    },
+    {
+      "id": "s2-dio-class",
+      "type": "fields",
+      "file": "lib/core/dio_client.dart",
+      "class": "DioClient",
+      "fields": [
+        "dio"
+      ],
+      "message": {
+        "en": "DioClient needs a `dio` field: main.dart reads `DioClient().dio`.",
+        "ar": "يحتاج DioClient إلى حقل `dio`؛ فملف main.dart يقرأ `DioClient().dio`."
+      }
+    },
+    {
+      "id": "s2-dio-baseurl",
+      "type": "namedArg",
+      "file": "lib/core/dio_client.dart",
+      "call": "BaseOptions",
+      "arg": "baseUrl",
+      "equals": "{server.baseUrl}",
+      "message": {
+        "en": "BaseOptions(baseUrl: ...) is '{actual}' but the API lives at {expected}. With a baseUrl, every call only passes the path.",
+        "ar": "قيمة BaseOptions(baseUrl: ...) هي '{actual}' لكن الواجهة البرمجية على {expected}. مع baseUrl يمرّر كل طلب المسار فقط."
+      }
+    },
+    {
+      "id": "s2-dio-timeout",
+      "type": "calls",
+      "file": "lib/core/dio_client.dart",
+      "callee": {
+        "name": "Duration"
+      },
+      "message": {
+        "en": "Set a connectTimeout in BaseOptions (e.g. `const Duration(seconds: 10)`). Dio's default is no timeout at all: a dead network would hang the spinner forever.",
+        "ar": "حدّد connectTimeout في BaseOptions (مثلاً `const Duration(seconds: 10)`). القيمة الافتراضية في dio بلا مهلة؛ الشبكة المعطلة ستُبقي مؤشر التحميل للأبد."
+      }
+    },
+    {
+      "id": "s2-dio-interceptor",
+      "type": "calls",
+      "file": "lib/core/dio_client.dart",
+      "callee": {
+        "name": "InterceptorsWrapper"
+      },
+      "message": {
+        "en": "Add an InterceptorsWrapper with onRequest. Interceptors put headers on every request in one place; in stage 3 the token goes there.",
+        "ar": "أضف InterceptorsWrapper مع onRequest. المعترضات تضع الترويسات على كل طلب من مكان واحد؛ في المرحلة الثالثة يذهب الرمز إلى هناك."
+      }
+    },
+    {
+      "id": "s2-svc-dep",
+      "type": "dependsOn",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "on": "Dio",
+      "message": {
+        "en": "AuthService must receive a Dio in its constructor (found: {actual}). main.dart builds `AuthService(DioClient().dio)`. Replace `final Dio _dio = Dio();` with `AuthService(this._dio);` and `final Dio _dio;`: a Dio made inside the service skips the shared baseUrl, timeout and interceptor.",
+        "ar": "يجب أن يستقبل AuthService كائن Dio في المُنشئ (الموجود: {actual}). ملف main.dart يبني `AuthService(DioClient().dio)`. استبدل `final Dio _dio = Dio();` بـ `AuthService(this._dio);` و`final Dio _dio;`؛ فـ Dio المصنوع داخل الخدمة يتجاوز baseUrl والمهلة والمعترض المشتركة."
+      }
+    },
+    {
+      "id": "s2-svc-login",
+      "type": "method",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "returns": "Future<UserModel>",
+      "params": [
+        "String",
+        "String"
+      ],
+      "message": {
+        "en": "Keep `Future<UserModel> login(String email, String password)` (found: {actual}): the bloc calls it exactly like the page did.",
+        "ar": "أبقِ `Future<UserModel> login(String email, String password)` (الموجود: {actual})؛ الـ Bloc يستدعيها كما كانت الصفحة تفعل."
+      }
+    },
+    {
+      "id": "s2-svc-posts",
+      "type": "calls",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "callee": {
+        "name": "post",
+        "receiverType": "Dio"
+      },
+      "message": {
+        "en": "login() does not call post on the Dio it received.",
+        "ar": "لا تستدعي login() الدالة post على كائن Dio الذي استقبلته."
+      }
+    },
+    {
+      "id": "s2-svc-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "The login request through the shared Dio does not work yet: {reason}",
+        "ar": "طلب الدخول عبر Dio المشترك لا يعمل بعد: {reason}"
+      }
+    },
+    {
+      "id": "s2-ev-base",
+      "type": "class",
+      "file": "lib/bloc/auth_event.dart",
+      "class": "AuthEvent",
+      "abstract": true,
+      "message": {
+        "en": "AuthEvent must be abstract or sealed: the bloc handles concrete events, never a bare AuthEvent.",
+        "ar": "يجب أن يكون AuthEvent مجرداً أو sealed؛ الـ Bloc يعالج أحداثاً محددة، لا AuthEvent مجرداً."
+      }
+    },
+    {
+      "id": "s2-ev-login",
+      "type": "class",
+      "file": "lib/bloc/auth_event.dart",
+      "class": "LoginPressed",
+      "extends": "AuthEvent",
+      "message": {
+        "en": "Add `class LoginPressed extends AuthEvent` (found extends: {actual}). on<LoginPressed> only works for subclasses of AuthEvent.",
+        "ar": "أضف `class LoginPressed extends AuthEvent` (الموجود: {actual}). لا يعمل on<LoginPressed> إلا مع أصناف فرعية من AuthEvent."
+      }
+    },
+    {
+      "id": "s2-ev-fields",
+      "type": "fields",
+      "file": "lib/bloc/auth_event.dart",
+      "class": "LoginPressed",
+      "fields": [
+        "email",
+        "password"
+      ],
+      "message": {
+        "en": "LoginPressed is missing: {missing}. The event carries what the user typed to the bloc.",
+        "ar": "ينقص LoginPressed: {missing}. الحدث ينقل ما كتبه المستخدم إلى الـ Bloc."
+      }
+    },
+    {
+      "id": "s2-st-loading",
+      "type": "class",
+      "file": "lib/bloc/auth_state.dart",
+      "class": "AuthLoading",
+      "extends": "AuthState",
+      "message": {
+        "en": "Add `AuthLoading extends AuthState` so the page can show a spinner.",
+        "ar": "أضف `AuthLoading extends AuthState` لتعرض الصفحة مؤشر التحميل."
+      }
+    },
+    {
+      "id": "s2-st-success",
+      "type": "class",
+      "file": "lib/bloc/auth_state.dart",
+      "class": "AuthSuccess",
+      "extends": "AuthState",
+      "message": {
+        "en": "Add `AuthSuccess extends AuthState` holding the UserModel.",
+        "ar": "أضف `AuthSuccess extends AuthState` يحمل UserModel."
+      }
+    },
+    {
+      "id": "s2-st-user",
+      "type": "fields",
+      "file": "lib/bloc/auth_state.dart",
+      "class": "AuthSuccess",
+      "fields": [
+        "user"
+      ],
+      "message": {
+        "en": "AuthSuccess needs a `user` field: the page shows state.user.name.",
+        "ar": "يحتاج AuthSuccess إلى حقل `user`؛ الصفحة تعرض state.user.name."
+      }
+    },
+    {
+      "id": "s2-st-failure",
+      "type": "class",
+      "file": "lib/bloc/auth_state.dart",
+      "class": "AuthFailure",
+      "extends": "AuthState",
+      "message": {
+        "en": "Add `AuthFailure extends AuthState` holding a message, so errors become a state instead of an exception.",
+        "ar": "أضف `AuthFailure extends AuthState` يحمل رسالة، ليصبح الخطأ حالة بدل استثناء."
+      }
+    },
+    {
+      "id": "s2-bloc-class",
+      "type": "class",
+      "file": "lib/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "extends": "Bloc",
+      "message": {
+        "en": "AuthBloc must extend Bloc<AuthEvent, AuthState> (found: {actual}).",
+        "ar": "يجب أن يرث AuthBloc من Bloc<AuthEvent, AuthState> (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s2-bloc-dep",
+      "type": "dependsOn",
+      "file": "lib/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "on": "AuthService",
+      "message": {
+        "en": "AuthBloc must receive the AuthService in its constructor (found: {actual}). The bloc decides what to show; the service still does the HTTP.",
+        "ar": "يجب أن يستقبل AuthBloc الخدمة AuthService في المُنشئ (الموجود: {actual}). الـ Bloc يقرر ما يُعرض، والخدمة ما زالت تقوم بـ HTTP."
+      }
+    },
+    {
+      "id": "s2-bloc-login",
+      "type": "calls",
+      "file": "lib/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "callee": {
+        "name": "login",
+        "receiverType": "AuthService"
+      },
+      "message": {
+        "en": "AuthBloc never calls login(...) on its AuthService.",
+        "ar": "لا يستدعي AuthBloc الدالة login(...) على AuthService."
+      }
+    },
+    {
+      "id": "s2-bloc-emits",
+      "type": "emits",
+      "file": "lib/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "event": "LoginPressed",
+      "states": [
+        "AuthLoading",
+        "AuthSuccess"
+      ],
+      "onError": "AuthFailure",
+      "message": {
+        "en": "On LoginPressed the bloc must emit AuthLoading, then AuthSuccess, and AuthFailure inside catch (found: {actual}). Without the catch, the Exception that login() throws for a 401 escapes the bloc.",
+        "ar": "عند LoginPressed يجب أن يُصدر الـ Bloc الحالة AuthLoading ثم AuthSuccess، وAuthFailure داخل catch (الموجود: {actual}). بدون catch يفلت الاستثناء الذي ترميه login() عند 401 خارج الـ Bloc."
+      }
+    },
+    {
+      "id": "s2-ui-no-service",
+      "type": "imports",
+      "file": "lib/pages/login_page.dart",
+      "uri": "package:hader/services/auth_service.dart",
+      "not": true,
+      "message": {
+        "en": "login_page.dart still imports AuthService. The page must only talk to the bloc; that is the point of this stage.",
+        "ar": "ما زال login_page.dart يستورد AuthService. يجب أن تتكلم الصفحة مع الـ Bloc فقط؛ هذا هو هدف المرحلة."
+      }
+    },
+    {
+      "id": "s2-ui-adds",
+      "type": "calls",
+      "file": "lib/pages/login_page.dart",
+      "callee": {
+        "name": "add",
+        "receiverType": "AuthBloc"
+      },
+      "arg": "LoginPressed",
+      "message": {
+        "en": "The page never sends `LoginPressed` to the AuthBloc. Use `context.read<AuthBloc>().add(LoginPressed(...))`.",
+        "ar": "لا ترسل الصفحة الحدث `LoginPressed` إلى AuthBloc. استخدم `context.read<AuthBloc>().add(LoginPressed(...))`."
+      }
+    },
+    {
+      "id": "s2-ui-builder",
+      "type": "calls",
+      "file": "lib/pages/login_page.dart",
+      "callee": {
+        "name": "BlocBuilder|BlocConsumer|BlocListener"
+      },
+      "message": {
+        "en": "The page does not listen to the bloc. Wrap the form in BlocBuilder<AuthBloc, AuthState> (or BlocConsumer) to rebuild on each state.",
+        "ar": "لا تستمع الصفحة إلى الـ Bloc. غلّف النموذج بـ BlocBuilder<AuthBloc, AuthState> (أو BlocConsumer) لإعادة البناء مع كل حالة."
+      }
+    },
+    {
+      "id": "s2-ui-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login with the right password does not reach the page: {reason}",
+        "ar": "تسجيل الدخول بكلمة المرور الصحيحة لا يصل إلى الصفحة: {reason}"
+      }
+    },
+    {
+      "id": "s2-ui-wrong",
+      "type": "scenario",
+      "scenario": "login_wrong",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "A wrong password is not shown as AuthFailure: {reason}",
+        "ar": "كلمة المرور الخاطئة لا تظهر كحالة AuthFailure: {reason}"
+      }
+    },
+    {
+      "id": "s2-ui-offline",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "Offline login is not handled: {reason}",
+        "ar": "تسجيل الدخول دون اتصال غير معالَج: {reason}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s2-pub",
+      "title": {
+        "en": "Install flutter_bloc",
+        "ar": "ثبّت flutter_bloc"
+      },
+      "instructions": {
+        "en": "Run `flutter pub add flutter_bloc` in the Terminal.\n\n**flutter_bloc** gives you Bloc, BlocProvider and BlocBuilder. dio is already there from stage 1.",
+        "ar": "نفّذ `flutter pub add flutter_bloc` في الطرفية.\n\n**flutter_bloc** تعطيك Bloc وBlocProvider وBlocBuilder. أما dio فموجودة منذ المرحلة الأولى."
+      },
+      "files": {
+        "pubspec.yaml": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "pubspec.yaml",
+        "lib/main.dart"
+      ],
+      "checks": [
+        "s2-bloc-installed"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-dio",
+      "title": {
+        "en": "One configured Dio",
+        "ar": "عميل Dio واحد مهيّأ"
+      },
+      "instructions": {
+        "en": "In stage 1 the service made its own `Dio()` and repeated the full URL. Create the app's single Dio in `DioClient` instead:\n\n`final Dio dio = Dio(BaseOptions(baseUrl: baseUrl, connectTimeout: const Duration(seconds: 10)));`\n\nWith a baseUrl, every call passes only the path. Dio's default is no timeout at all.",
+        "ar": "في المرحلة الأولى صنعت الخدمة `Dio()` خاصاً بها وكررت العنوان الكامل. أنشئ بدلاً من ذلك عميل Dio الوحيد في `DioClient`:\n\n`final Dio dio = Dio(BaseOptions(baseUrl: baseUrl, connectTimeout: const Duration(seconds: 10)));`\n\nمع baseUrl يمرّر كل طلب المسار فقط. والقيمة الافتراضية في dio بلا مهلة إطلاقاً."
+      },
+      "files": {
+        "lib/core/dio_client.dart": "edit",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/core/dio_client.dart"
+      ],
+      "checks": [
+        "s2-dio-class",
+        "s2-dio-baseurl",
+        "s2-dio-timeout"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-interceptor",
+      "title": {
+        "en": "An interceptor for every request",
+        "ar": "معترض لكل طلب"
+      },
+      "instructions": {
+        "en": "In stage 1 you sent `Options(headers: {'Accept': ...})` with one call. An **interceptor** does it for every request:\n\n```dart\nDioClient() {\n  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {\n    options.headers['Accept'] = 'application/json';\n    handler.next(options);\n  }));\n}\n```\n\nIn stage 3 the token goes there too.",
+        "ar": "في المرحلة الأولى أرسلت `Options(headers: {'Accept': ...})` مع طلب واحد. **المعترض** يفعل ذلك لكل طلب:\n\n```dart\nDioClient() {\n  dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {\n    options.headers['Accept'] = 'application/json';\n    handler.next(options);\n  }));\n}\n```\n\nفي المرحلة الثالثة يذهب الرمز إلى هناك أيضاً."
+      },
+      "files": {
+        "lib/core/dio_client.dart": "edit",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/core/dio_client.dart"
+      ],
+      "checks": [
+        "s2-dio-interceptor"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-service",
+      "title": {
+        "en": "AuthService receives the shared Dio",
+        "ar": "AuthService تستقبل Dio المشترك"
+      },
+      "instructions": {
+        "en": "Change your stage-1 service so it uses the shared client:\n\n- `AuthService(this._dio);` and `final Dio _dio;` instead of `= Dio()`\n- `_dio.post('/auth/login', data: {...})`: only the path, the baseUrl comes from BaseOptions\n- drop the `options: Options(...)`: the interceptor adds Accept now\n- keep the `on DioException catch`",
+        "ar": "عدّل خدمتك من المرحلة الأولى لتستخدم العميل المشترك:\n\n- `AuthService(this._dio);` و`final Dio _dio;` بدل `= Dio()`\n- `_dio.post('/auth/login', data: {...})`: المسار فقط، وbaseUrl يأتي من BaseOptions\n- احذف `options: Options(...)`؛ المعترض يضيف Accept الآن\n- أبقِ `on DioException catch`"
+      },
+      "files": {
+        "lib/services/auth_service.dart": "edit",
+        "lib/core/dio_client.dart": "readonly",
+        "lib/models/user_model.dart": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/services/auth_service.dart"
+      ],
+      "checks": [
+        "s2-svc-dep",
+        "s2-svc-login",
+        "s2-svc-posts",
+        "s2-svc-ok"
+      ],
+      "scenario": "login_ok",
+      "outputs": [
+        "network",
+        "console",
+        "flow"
+      ]
+    },
+    {
+      "id": "s2-events",
+      "title": {
+        "en": "Events",
+        "ar": "الأحداث"
+      },
+      "instructions": {
+        "en": "A Bloc receives **events**: what the user did.\n\nIn `auth_event.dart` add `final class LoginPressed extends AuthEvent` with `final String email` and `final String password`. The `sealed` base makes a `switch` over events exhaustive.",
+        "ar": "يستقبل الـ Bloc **أحداثاً**: ما فعله المستخدم.\n\nفي `auth_event.dart` أضف `final class LoginPressed extends AuthEvent` مع `final String email` و`final String password`. الأساس `sealed` يجعل `switch` على الأحداث شاملاً."
+      },
+      "files": {
+        "lib/bloc/auth_event.dart": "edit"
+      },
+      "open": [
+        "lib/bloc/auth_event.dart"
+      ],
+      "checks": [
+        "s2-ev-base",
+        "s2-ev-login",
+        "s2-ev-fields"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-states",
+      "title": {
+        "en": "States",
+        "ar": "الحالات"
+      },
+      "instructions": {
+        "en": "A Bloc emits **states**: what the screen shows.\n\nIn `auth_state.dart` add `AuthLoading`, `AuthSuccess(this.user)` with `final UserModel user`, and `AuthFailure(this.message)` with `final String message`, all extending `AuthState`.",
+        "ar": "يُصدر الـ Bloc **حالات**: ما تعرضه الشاشة.\n\nفي `auth_state.dart` أضف `AuthLoading`، و`AuthSuccess(this.user)` مع `final UserModel user`، و`AuthFailure(this.message)` مع `final String message`، وكلها ترث من `AuthState`."
+      },
+      "files": {
+        "lib/bloc/auth_state.dart": "edit",
+        "lib/bloc/auth_event.dart": "readonly",
+        "lib/models/user_model.dart": "readonly"
+      },
+      "open": [
+        "lib/bloc/auth_state.dart"
+      ],
+      "checks": [
+        "s2-st-loading",
+        "s2-st-success",
+        "s2-st-user",
+        "s2-st-failure"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-bloc",
+      "title": {
+        "en": "AuthBloc",
+        "ar": "AuthBloc"
+      },
+      "instructions": {
+        "en": "`AuthBloc extends Bloc<AuthEvent, AuthState>`, starts in `AuthInitial`, and registers `on<LoginPressed>(_onLoginPressed)`.\n\nIn the handler: `emit(AuthLoading())`, then inside **try** `await _auth.login(...)` and `emit(AuthSuccess(user))`; in **catch** `emit(AuthFailure(...))`.",
+        "ar": "`AuthBloc extends Bloc<AuthEvent, AuthState>`، يبدأ بالحالة `AuthInitial`، ويسجّل `on<LoginPressed>(_onLoginPressed)`.\n\nفي المعالج: `emit(AuthLoading())`، ثم داخل **try** استدعِ `await _auth.login(...)` و`emit(AuthSuccess(user))`؛ وفي **catch** استدعِ `emit(AuthFailure(...))`."
+      },
+      "files": {
+        "lib/bloc/auth_bloc.dart": "edit",
+        "lib/bloc/auth_event.dart": "readonly",
+        "lib/bloc/auth_state.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly"
+      },
+      "open": [
+        "lib/bloc/auth_bloc.dart"
+      ],
+      "checks": [
+        "s2-bloc-class",
+        "s2-bloc-dep",
+        "s2-bloc-login",
+        "s2-bloc-emits"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-ui",
+      "title": {
+        "en": "The page sends LoginPressed",
+        "ar": "الصفحة ترسل LoginPressed"
+      },
+      "instructions": {
+        "en": "Remove AuthService from the page: delete its import and the `_auth` field.\n\nOn tap: `context.read<AuthBloc>().add(LoginPressed(email: _email.text, password: _password.text));`",
+        "ar": "أزل AuthService من الصفحة: احذف الاستيراد والحقل `_auth`.\n\nعند الضغط: `context.read<AuthBloc>().add(LoginPressed(email: _email.text, password: _password.text));`"
+      },
+      "files": {
+        "lib/pages/login_page.dart": "edit",
+        "lib/bloc/auth_bloc.dart": "readonly",
+        "lib/bloc/auth_event.dart": "readonly",
+        "lib/bloc/auth_state.dart": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/pages/login_page.dart"
+      ],
+      "checks": [
+        "s2-ui-no-service",
+        "s2-ui-adds"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s2-ui-state",
+      "title": {
+        "en": "Draw the state with BlocBuilder",
+        "ar": "ارسم الحالة بـ BlocBuilder"
+      },
+      "instructions": {
+        "en": "Wrap the form in `BlocBuilder<AuthBloc, AuthState>(builder: (context, state) { ... })` and draw the spinner, the error or the welcome text from `state` (`state is AuthLoading`, `state is AuthFailure`, `state is AuthSuccess`).\n\nThe page no longer has `_loading`, `_error` or try/catch: the bloc owns them. Try right password, wrong password and Offline.",
+        "ar": "غلّف النموذج بـ `BlocBuilder<AuthBloc, AuthState>(builder: (context, state) { ... })` وارسم مؤشر التحميل أو الخطأ أو الترحيب حسب `state` (`state is AuthLoading` و`state is AuthFailure` و`state is AuthSuccess`).\n\nلم تعد الصفحة تملك `_loading` أو `_error` أو try/catch؛ الـ Bloc يملكها. جرّب كلمة مرور صحيحة وخاطئة ووضع عدم الاتصال."
+      },
+      "files": {
+        "lib/pages/login_page.dart": "edit",
+        "lib/bloc/auth_bloc.dart": "readonly",
+        "lib/bloc/auth_event.dart": "readonly",
+        "lib/bloc/auth_state.dart": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/pages/login_page.dart"
+      ],
+      "checks": [
+        "s2-ui-builder",
+        "s2-ui-ok",
+        "s2-ui-wrong",
+        "s2-ui-offline"
+      ],
+      "scenario": "login_ok",
+      "outputs": [
+        "flow",
+        "console"
+      ],
+      "done": {
+        "en": "Stage 2 works. Next: the token must survive a restart, and sessions need a cache. Watch what that does to the service.",
+        "ar": "المرحلة الثانية تعمل. التالي: يجب أن يبقى الرمز بعد إعادة التشغيل، وتحتاج الجلسات إلى تخزين مؤقت. راقب ما يفعله ذلك بالخدمة."
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "login_ok",
+      "title": {
+        "en": "Log in (correct password)",
+        "ar": "تسجيل الدخول (كلمة مرور صحيحة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "hader123"
+      },
+      "expect": [
+        {
+          "step": "s2-service",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The login request did not succeed. Last error: {error}",
+            "ar": "لم ينجح طلب الدخول. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s2-ui",
+          "gate": [
+            "s2-ui-adds"
+          ],
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → context.read<AuthBloc>().add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← context.read<AuthBloc>().add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s2-bloc",
+          "gate": [
+            "s2-bloc-emits"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "service",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s2-bloc",
+          "gate": [
+            "s2-bloc-login"
+          ]
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s2-service",
+          "gate": [
+            "s2-svc-login"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s2-bloc",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s2-bloc",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s2-bloc",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s2-bloc",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ]
+    },
+    {
+      "id": "login_wrong",
+      "title": {
+        "en": "Log in (wrong password)",
+        "ar": "تسجيل الدخول (كلمة مرور خاطئة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "wrong-pass"
+      },
+      "expect": [
+        {
+          "step": "s2-service",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "error"
+          ],
+          "reason": {
+            "en": "A wrong password must end in an error, but the flow treated it as a success.",
+            "ar": "يجب أن تنتهي كلمة المرور الخاطئة بخطأ، لكن المسار عاملها كنجاح."
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s2-ui",
+          "gate": [
+            "s2-ui-adds"
+          ],
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → context.read<AuthBloc>().add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← context.read<AuthBloc>().add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s2-bloc",
+          "gate": [
+            "s2-bloc-emits"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "service",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s2-bloc",
+          "gate": [
+            "s2-bloc-login"
+          ]
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s2-service",
+          "gate": [
+            "s2-svc-login"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "expect": 401
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s2-bloc",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s2-bloc",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s2-bloc",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s2-bloc",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ]
+    }
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "service": "AuthService",
+    "server": "api.hader.test"
+  }
+}

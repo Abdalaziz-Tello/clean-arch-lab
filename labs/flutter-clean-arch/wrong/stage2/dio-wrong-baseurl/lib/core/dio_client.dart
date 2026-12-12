@@ -1,0 +1,18 @@
+import 'package:dio/dio.dart';
+
+class DioClient {
+  DioClient() {
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      options.headers['Accept'] = 'application/json';
+      handler.next(options);
+    }));
+  }
+
+  static const String baseUrl = 'https://api.hader.com';
+
+  final Dio dio = Dio(BaseOptions(
+    baseUrl: baseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 10),
+  ));
+}

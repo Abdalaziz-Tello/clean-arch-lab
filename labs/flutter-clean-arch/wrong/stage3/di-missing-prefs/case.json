@@ -1,0 +1,1 @@
+{ "step": "s3-di", "description": "SharedPreferences never registered", "expect": [{ "check": "s3-di-prefs", "status": "fail" }, { "check": "s3-di-complete", "status": "fail", "message": "type SharedPreferences is not registered inside GetIt" }] }

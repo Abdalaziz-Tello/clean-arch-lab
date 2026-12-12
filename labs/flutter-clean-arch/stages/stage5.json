@@ -1,0 +1,2792 @@
+{
+  "id": "stage5",
+  "title": {
+    "en": "5 · Clean architecture: domain layer",
+    "ar": "٥ · المعمارية النظيفة: طبقة domain"
+  },
+  "intro": {
+    "en": "The code is grouped by feature, and each feature has three layers. **domain** (entities, abstract repositories, use cases) is plain Dart and depends on nothing. **data** implements the domain contracts with Dio and storage. **presentation** (blocs, pages) calls use cases. Dependencies point inward, to the domain.",
+    "ar": "صار الكود مجمعاً حسب الميزة، ولكل ميزة ثلاث طبقات. **domain** (الكيانات والمستودعات المجردة وحالات الاستخدام) Dart خالص لا يعتمد على شيء. **data** تطبّق عقود domain عبر Dio والتخزين. **presentation** (الـ Blocs والصفحات) تستدعي حالات الاستخدام. الاعتماديات تشير إلى الداخل، نحو domain."
+  },
+  "nodes": [
+    "ui",
+    "bloc",
+    "usecase",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "allowedPackages": [
+    "equatable"
+  ],
+  "files": {
+    "lib/main.dart": {
+      "starter": "starters/stage5/lib/main.dart",
+      "owner": "lab"
+    },
+    "lib/core/network/dio_client.dart": {
+      "starter": "starters/stage5/lib/core/network/dio_client.dart",
+      "owner": "lab",
+      "movedFrom": "lib/core/dio_client.dart"
+    },
+    "lib/core/di/injection.dart": {
+      "movedFrom": "lib/core/injection.dart"
+    },
+    "lib/features/auth/data/models/user_model.dart": {
+      "movedFrom": "lib/models/user_model.dart"
+    },
+    "lib/features/auth/data/datasources/auth_remote_data_source.dart": {
+      "movedFrom": "lib/data/auth_remote_data_source.dart"
+    },
+    "lib/features/auth/data/datasources/auth_local_data_source.dart": {
+      "movedFrom": "lib/data/auth_local_data_source.dart"
+    },
+    "lib/features/auth/data/repositories/auth_repository_impl.dart": {
+      "movedFrom": "lib/repositories/auth_repository.dart"
+    },
+    "lib/features/auth/domain/entities/user.dart": {
+      "starter": "starters/stage5/lib/features/auth/domain/entities/user.dart"
+    },
+    "lib/features/auth/domain/repositories/auth_repository.dart": {
+      "starter": "starters/stage5/lib/features/auth/domain/repositories/auth_repository.dart"
+    },
+    "lib/features/auth/domain/usecases/login.dart": {
+      "starter": "starters/stage5/lib/features/auth/domain/usecases/login.dart"
+    },
+    "lib/features/auth/presentation/bloc/auth_event.dart": {
+      "movedFrom": "lib/bloc/auth_event.dart"
+    },
+    "lib/features/auth/presentation/bloc/auth_state.dart": {
+      "movedFrom": "lib/bloc/auth_state.dart"
+    },
+    "lib/features/auth/presentation/bloc/auth_bloc.dart": {
+      "movedFrom": "lib/bloc/auth_bloc.dart"
+    },
+    "lib/features/auth/presentation/pages/login_page.dart": {
+      "movedFrom": "lib/pages/login_page.dart"
+    },
+    "lib/features/sessions/data/models/session_model.dart": {
+      "movedFrom": "lib/models/session_model.dart"
+    },
+    "lib/features/sessions/data/datasources/sessions_remote_data_source.dart": {
+      "movedFrom": "lib/data/sessions_remote_data_source.dart"
+    },
+    "lib/features/sessions/data/datasources/sessions_local_data_source.dart": {
+      "movedFrom": "lib/data/sessions_local_data_source.dart"
+    },
+    "lib/features/sessions/data/repositories/sessions_repository_impl.dart": {
+      "movedFrom": "lib/repositories/sessions_repository.dart"
+    },
+    "lib/features/sessions/domain/entities/session.dart": {
+      "starter": "starters/stage5/lib/features/sessions/domain/entities/session.dart"
+    },
+    "lib/features/sessions/domain/repositories/sessions_repository.dart": {
+      "starter": "starters/stage5/lib/features/sessions/domain/repositories/sessions_repository.dart"
+    },
+    "lib/features/sessions/domain/usecases/get_today_sessions.dart": {
+      "starter": "starters/stage5/lib/features/sessions/domain/usecases/get_today_sessions.dart"
+    },
+    "lib/features/sessions/domain/usecases/check_in.dart": {
+      "starter": "starters/stage5/lib/features/sessions/domain/usecases/check_in.dart"
+    },
+    "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart": {
+      "starter": "starters/stage5/lib/features/sessions/domain/usecases/sync_pending_check_ins.dart"
+    },
+    "lib/features/sessions/presentation/bloc/sessions_event.dart": {
+      "starter": "starters/stage5/lib/features/sessions/presentation/bloc/sessions_event.dart",
+      "owner": "lab",
+      "movedFrom": "lib/bloc/sessions_event.dart"
+    },
+    "lib/features/sessions/presentation/bloc/sessions_state.dart": {
+      "starter": "starters/stage5/lib/features/sessions/presentation/bloc/sessions_state.dart",
+      "owner": "lab",
+      "movedFrom": "lib/bloc/sessions_state.dart"
+    },
+    "lib/features/sessions/presentation/bloc/sessions_bloc.dart": {
+      "movedFrom": "lib/bloc/sessions_bloc.dart"
+    },
+    "lib/features/sessions/presentation/pages/sessions_page.dart": {
+      "starter": "starters/stage5/lib/features/sessions/presentation/pages/sessions_page.dart",
+      "owner": "lab",
+      "movedFrom": "lib/pages/sessions_page.dart"
+    }
+  },
+  "checks": [
+    {
+      "id": "s5-equatable-installed",
+      "type": "packageInstalled",
+      "package": "equatable",
+      "message": {
+        "en": "equatable is not in pubspec.yaml. Run `flutter pub add equatable`.",
+        "ar": "حزمة equatable ليست في pubspec.yaml. نفّذ `flutter pub add equatable`."
+      }
+    },
+    {
+      "id": "s5-domain-pure",
+      "type": "importsNone",
+      "files": "lib/features/*/domain/**",
+      "patterns": [
+        "package:flutter",
+        "package:dio",
+        "package:shared_preferences",
+        "package:flutter_secure_storage",
+        "/data/",
+        "/presentation/"
+      ],
+      "message": {
+        "en": "{file} imports {import}. The domain layer is the center: it may not know Flutter, HTTP, storage, models or blocs. Everything else depends on it, never the other way round, so business rules survive a change of API, database or UI.",
+        "ar": "يستورد {file} المسار {import}. طبقة domain هي المركز: لا يجوز أن تعرف Flutter أو HTTP أو التخزين أو النماذج أو الـ Blocs. كل شيء آخر يعتمد عليها وليس العكس، لتبقى قواعد العمل عند تغيير الـ API أو قاعدة البيانات أو الواجهة."
+      }
+    },
+    {
+      "id": "s5-presentation-pure",
+      "type": "importsNone",
+      "files": "lib/features/*/presentation/**",
+      "patterns": [
+        "/data/",
+        "package:dio",
+        "package:shared_preferences",
+        "package:flutter_secure_storage"
+      ],
+      "message": {
+        "en": "{file} imports {import}. Presentation talks to the domain (use cases, entities) only. If a bloc or state knows a model or a data source, a change in the JSON breaks the UI.",
+        "ar": "يستورد {file} المسار {import}. طبقة العرض تتكلم مع domain فقط (حالات الاستخدام والكيانات). إذا عرف Bloc أو حالة نموذجاً أو مصدر بيانات، فإن أي تغيير في JSON يكسر الواجهة."
+      }
+    },
+    {
+      "id": "s5-user-class",
+      "type": "class",
+      "file": "lib/features/auth/domain/entities/user.dart",
+      "class": "User",
+      "message": {
+        "en": "Declare `class User extends Equatable` (found: {actual}). Equatable compares by value, so two Users with the same id are equal and Bloc does not rebuild for nothing.",
+        "ar": "عرّف `class User extends Equatable` (الموجود: {actual}). يقارن Equatable بالقيمة، فيتساوى مستخدمان لهما المعرّف نفسه ولا يعيد Bloc البناء بلا داعٍ."
+      },
+      "extends": "Equatable"
+    },
+    {
+      "id": "s5-user-fields",
+      "type": "fields",
+      "file": "lib/features/auth/domain/entities/user.dart",
+      "class": "User",
+      "fields": [
+        "id",
+        "name",
+        "email"
+      ],
+      "message": {
+        "en": "User is missing: {missing}.",
+        "ar": "ينقص User: {missing}."
+      }
+    },
+    {
+      "id": "s5-session-class",
+      "type": "class",
+      "file": "lib/features/sessions/domain/entities/session.dart",
+      "class": "Session",
+      "message": {
+        "en": "Declare `class Session extends Equatable` (found: {actual}).",
+        "ar": "عرّف `class Session extends Equatable` (الموجود: {actual})."
+      },
+      "extends": "Equatable"
+    },
+    {
+      "id": "s5-session-fields",
+      "type": "fields",
+      "file": "lib/features/sessions/domain/entities/session.dart",
+      "class": "Session",
+      "fields": [
+        "id",
+        "title",
+        "room",
+        "startsAt"
+      ],
+      "message": {
+        "en": "Session is missing: {missing}.",
+        "ar": "ينقص Session: {missing}."
+      }
+    },
+    {
+      "id": "s5-usermodel-entity",
+      "type": "method",
+      "file": "lib/features/auth/data/models/user_model.dart",
+      "class": "UserModel",
+      "method": "toEntity",
+      "returns": "User",
+      "message": {
+        "en": "Add `User toEntity()` to UserModel (found: {actual}). The model knows JSON; the entity does not. The mapping lives in the data layer.",
+        "ar": "أضف `User toEntity()` إلى UserModel (الموجود: {actual}). النموذج يعرف JSON والكيان لا يعرفه. التحويل يعيش في طبقة البيانات."
+      }
+    },
+    {
+      "id": "s5-sessionmodel-entity",
+      "type": "method",
+      "file": "lib/features/sessions/data/models/session_model.dart",
+      "class": "SessionModel",
+      "method": "toEntity",
+      "returns": "Session",
+      "message": {
+        "en": "Add `Session toEntity()` to SessionModel (found: {actual}).",
+        "ar": "أضف `Session toEntity()` إلى SessionModel (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-entities-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s5-arepo-abstract",
+      "type": "class",
+      "file": "lib/features/auth/domain/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "message": {
+        "en": "Declare `abstract class AuthRepository` in the domain. The use case depends on this contract, not on Dio or storage.",
+        "ar": "عرّف `abstract class AuthRepository` في domain. تعتمد حالة الاستخدام على هذا العقد، لا على Dio أو التخزين."
+      },
+      "abstract": true
+    },
+    {
+      "id": "s5-arepo-login",
+      "type": "method",
+      "file": "lib/features/auth/domain/repositories/auth_repository.dart",
+      "class": "AuthRepository",
+      "method": "login",
+      "returns": "Future<User>",
+      "message": {
+        "en": "AuthRepository.login must return Future<User> (found: {actual}): the entity, not UserModel.",
+        "ar": "يجب أن تعيد AuthRepository.login القيمة Future<User> (الموجود: {actual}): الكيان، لا UserModel."
+      }
+    },
+    {
+      "id": "s5-arepo-impl",
+      "type": "class",
+      "file": "lib/features/auth/data/repositories/auth_repository_impl.dart",
+      "class": "AuthRepositoryImpl",
+      "message": {
+        "en": "Rename the data class to `AuthRepositoryImpl implements AuthRepository` (found: {actual}).",
+        "ar": "أعد تسمية صنف البيانات إلى `AuthRepositoryImpl implements AuthRepository` (الموجود: {actual})."
+      },
+      "implements": "AuthRepository"
+    },
+    {
+      "id": "s5-arepo-impl-login",
+      "type": "method",
+      "file": "lib/features/auth/data/repositories/auth_repository_impl.dart",
+      "class": "AuthRepositoryImpl",
+      "method": "login",
+      "returns": "Future<User>",
+      "message": {
+        "en": "AuthRepositoryImpl.login must return Future<User> (found: {actual}). Map with `result.user.toEntity()`.",
+        "ar": "يجب أن تعيد AuthRepositoryImpl.login القيمة Future<User> (الموجود: {actual}). حوّل عبر `result.user.toEntity()`."
+      }
+    },
+    {
+      "id": "s5-srepo-abstract",
+      "type": "class",
+      "file": "lib/features/sessions/domain/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "message": {
+        "en": "Declare `abstract class SessionsRepository` in the domain.",
+        "ar": "عرّف `abstract class SessionsRepository` في domain."
+      },
+      "abstract": true
+    },
+    {
+      "id": "s5-srepo-get",
+      "type": "method",
+      "file": "lib/features/sessions/domain/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "method": "getToday",
+      "returns": "Future<List<Session>>",
+      "message": {
+        "en": "SessionsRepository.getToday must return Future<List<Session>> (found: {actual}).",
+        "ar": "يجب أن تعيد SessionsRepository.getToday القيمة Future<List<Session>> (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-srepo-checkin",
+      "type": "method",
+      "file": "lib/features/sessions/domain/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "method": "checkIn",
+      "returns": "Future<bool>",
+      "message": {
+        "en": "SessionsRepository.checkIn must return Future<bool> (found: {actual}).",
+        "ar": "يجب أن تعيد SessionsRepository.checkIn القيمة Future<bool> (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-srepo-sync",
+      "type": "method",
+      "file": "lib/features/sessions/domain/repositories/sessions_repository.dart",
+      "class": "SessionsRepository",
+      "method": "syncPending",
+      "returns": "Future<int>",
+      "message": {
+        "en": "SessionsRepository.syncPending must return Future<int> (found: {actual}).",
+        "ar": "يجب أن تعيد SessionsRepository.syncPending القيمة Future<int> (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-srepo-impl",
+      "type": "class",
+      "file": "lib/features/sessions/data/repositories/sessions_repository_impl.dart",
+      "class": "SessionsRepositoryImpl",
+      "message": {
+        "en": "Rename the data class to `SessionsRepositoryImpl implements SessionsRepository` (found: {actual}).",
+        "ar": "أعد تسمية صنف البيانات إلى `SessionsRepositoryImpl implements SessionsRepository` (الموجود: {actual})."
+      },
+      "implements": "SessionsRepository"
+    },
+    {
+      "id": "s5-srepo-impl-get",
+      "type": "method",
+      "file": "lib/features/sessions/data/repositories/sessions_repository_impl.dart",
+      "class": "SessionsRepositoryImpl",
+      "method": "getToday",
+      "returns": "Future<List<Session>>",
+      "message": {
+        "en": "SessionsRepositoryImpl.getToday must return Future<List<Session>> (found: {actual}). Cache the models, return `models.map((m) => m.toEntity()).toList()`.",
+        "ar": "يجب أن تعيد SessionsRepositoryImpl.getToday القيمة Future<List<Session>> (الموجود: {actual}). خزّن النماذج وأعد `models.map((m) => m.toEntity()).toList()`."
+      }
+    },
+    {
+      "id": "s5-repos-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s5-repos-offline",
+      "type": "scenario",
+      "scenario": "sessions_cached",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "Offline, cached sessions are not shown: {reason}",
+        "ar": "دون اتصال لا تُعرض الجلسات المخزنة: {reason}"
+      }
+    },
+    {
+      "id": "s5-uc-login",
+      "type": "class",
+      "file": "lib/features/auth/domain/usecases/login.dart",
+      "class": "Login",
+      "message": {
+        "en": "Declare `class Login` in login.dart.",
+        "ar": "عرّف `class Login` في login.dart."
+      }
+    },
+    {
+      "id": "s5-uc-login-call",
+      "type": "method",
+      "file": "lib/features/auth/domain/usecases/login.dart",
+      "class": "Login",
+      "method": "call",
+      "returns": "Future<User>",
+      "message": {
+        "en": "Login needs `Future<User> call(String email, String password)` (found: {actual}). A method named call lets the bloc write `_login(email, password)`.",
+        "ar": "يحتاج Login إلى `Future<User> call(String email, String password)` (الموجود: {actual}). دالة باسم call تسمح للـ Bloc بكتابة `_login(email, password)`."
+      }
+    },
+    {
+      "id": "s5-uc-login-dep",
+      "type": "dependsOn",
+      "file": "lib/features/auth/domain/usecases/login.dart",
+      "class": "Login",
+      "on": "AuthRepository",
+      "message": {
+        "en": "Login must receive the abstract AuthRepository (found: {actual}). Depending on AuthRepositoryImpl would pull the data layer into the domain.",
+        "ar": "يجب أن يستقبل Login العقد المجرد AuthRepository (الموجود: {actual}). الاعتماد على AuthRepositoryImpl يسحب طبقة البيانات إلى domain."
+      }
+    },
+    {
+      "id": "s5-uc-login-calls",
+      "type": "calls",
+      "file": "lib/features/auth/domain/usecases/login.dart",
+      "class": "Login",
+      "callee": {
+        "name": "login",
+        "receiverType": "AuthRepository"
+      },
+      "message": {
+        "en": "Login.call() never calls login() on the repository.",
+        "ar": "لا تستدعي Login.call() الدالة login() على المستودع."
+      },
+      "method": "call"
+    },
+    {
+      "id": "s5-uc-get",
+      "type": "class",
+      "file": "lib/features/sessions/domain/usecases/get_today_sessions.dart",
+      "class": "GetTodaySessions",
+      "message": {
+        "en": "Declare `class GetTodaySessions`.",
+        "ar": "عرّف `class GetTodaySessions`."
+      }
+    },
+    {
+      "id": "s5-uc-get-dep",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/domain/usecases/get_today_sessions.dart",
+      "class": "GetTodaySessions",
+      "on": "SessionsRepository",
+      "message": {
+        "en": "GetTodaySessions must receive the abstract SessionsRepository (found: {actual}).",
+        "ar": "يجب أن يستقبل GetTodaySessions العقد المجرد SessionsRepository (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-uc-get-calls",
+      "type": "calls",
+      "file": "lib/features/sessions/domain/usecases/get_today_sessions.dart",
+      "class": "GetTodaySessions",
+      "callee": {
+        "name": "getToday",
+        "receiverType": "SessionsRepository"
+      },
+      "message": {
+        "en": "GetTodaySessions.call() never calls getToday() on the repository.",
+        "ar": "لا تستدعي GetTodaySessions.call() الدالة getToday() على المستودع."
+      },
+      "method": "call"
+    },
+    {
+      "id": "s5-uc-checkin",
+      "type": "class",
+      "file": "lib/features/sessions/domain/usecases/check_in.dart",
+      "class": "CheckIn",
+      "message": {
+        "en": "Declare `class CheckIn`.",
+        "ar": "عرّف `class CheckIn`."
+      }
+    },
+    {
+      "id": "s5-uc-checkin-dep",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/domain/usecases/check_in.dart",
+      "class": "CheckIn",
+      "on": "SessionsRepository",
+      "message": {
+        "en": "CheckIn must receive the abstract SessionsRepository (found: {actual}).",
+        "ar": "يجب أن يستقبل CheckIn العقد المجرد SessionsRepository (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-uc-checkin-calls",
+      "type": "calls",
+      "file": "lib/features/sessions/domain/usecases/check_in.dart",
+      "class": "CheckIn",
+      "callee": {
+        "name": "checkIn",
+        "receiverType": "SessionsRepository"
+      },
+      "message": {
+        "en": "CheckIn.call() never calls checkIn() on the repository.",
+        "ar": "لا تستدعي CheckIn.call() الدالة checkIn() على المستودع."
+      },
+      "method": "call"
+    },
+    {
+      "id": "s5-uc-sync",
+      "type": "class",
+      "file": "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart",
+      "class": "SyncPendingCheckIns",
+      "message": {
+        "en": "Declare `class SyncPendingCheckIns`.",
+        "ar": "عرّف `class SyncPendingCheckIns`."
+      }
+    },
+    {
+      "id": "s5-uc-sync-dep",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart",
+      "class": "SyncPendingCheckIns",
+      "on": "SessionsRepository",
+      "message": {
+        "en": "SyncPendingCheckIns must receive the abstract SessionsRepository (found: {actual}).",
+        "ar": "يجب أن يستقبل SyncPendingCheckIns العقد المجرد SessionsRepository (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-uc-sync-calls",
+      "type": "calls",
+      "file": "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart",
+      "class": "SyncPendingCheckIns",
+      "callee": {
+        "name": "syncPending",
+        "receiverType": "SessionsRepository"
+      },
+      "message": {
+        "en": "SyncPendingCheckIns.call() never calls syncPending() on the repository.",
+        "ar": "لا تستدعي SyncPendingCheckIns.call() الدالة syncPending() على المستودع."
+      },
+      "method": "call"
+    },
+    {
+      "id": "s5-abloc-login",
+      "type": "dependsOn",
+      "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "on": "Login",
+      "message": {
+        "en": "AuthBloc must receive the Login use case (found: {actual}).",
+        "ar": "يجب أن يستقبل AuthBloc حالة الاستخدام Login (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-sbloc-get",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "on": "GetTodaySessions",
+      "message": {
+        "en": "SessionsBloc must receive GetTodaySessions (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsBloc حالة الاستخدام GetTodaySessions (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-sbloc-checkin",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "on": "CheckIn",
+      "message": {
+        "en": "SessionsBloc must receive CheckIn (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsBloc حالة الاستخدام CheckIn (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-sbloc-sync",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "on": "SyncPendingCheckIns",
+      "message": {
+        "en": "SessionsBloc must receive SyncPendingCheckIns (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsBloc حالة الاستخدام SyncPendingCheckIns (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-sbloc-no-repo",
+      "type": "dependsOn",
+      "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "on": "SessionsRepository",
+      "message": {
+        "en": "SessionsBloc must not hold the repository any more (found: {actual}); it goes through the use cases.",
+        "ar": "يجب ألا يحمل SessionsBloc المستودع بعد الآن (الموجود: {actual})؛ بل يمر عبر حالات الاستخدام."
+      },
+      "not": true
+    },
+    {
+      "id": "s5-abloc-emits",
+      "type": "emits",
+      "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+      "class": "AuthBloc",
+      "event": "LoginPressed",
+      "states": [
+        "AuthLoading",
+        "AuthSuccess"
+      ],
+      "onError": "AuthFailure",
+      "message": {
+        "en": "On LoginPressed emit AuthLoading, AuthSuccess, and AuthFailure in catch (found: {actual}).",
+        "ar": "عند LoginPressed أصدر AuthLoading ثم AuthSuccess، وAuthFailure في catch (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-sbloc-emits",
+      "type": "emits",
+      "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "event": "CheckInPressed",
+      "states": [
+        "CheckInSuccess",
+        "CheckInQueued"
+      ],
+      "onError": "SessionsError",
+      "message": {
+        "en": "On CheckInPressed emit CheckInSuccess or CheckInQueued, and SessionsError in catch (found: {actual}).",
+        "ar": "عند CheckInPressed أصدر CheckInSuccess أو CheckInQueued، وSessionsError في catch (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-bloc-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s5-di-arepo",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "AuthRepository",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register `getIt.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt(), getIt()))` (found: {actual}). Asked for the abstract type, get_it hands out the implementation: the only place that knows both.",
+        "ar": "سجّل `getIt.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt(), getIt()))` (الموجود: {actual}). عند طلب النوع المجرد يعطي get_it التطبيق الفعلي: المكان الوحيد الذي يعرف الاثنين."
+      },
+      "impl": "AuthRepositoryImpl"
+    },
+    {
+      "id": "s5-di-srepo",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "SessionsRepository",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register `getIt.registerLazySingleton<SessionsRepository>(() => SessionsRepositoryImpl(getIt(), getIt()))` (found: {actual}).",
+        "ar": "سجّل `getIt.registerLazySingleton<SessionsRepository>(() => SessionsRepositoryImpl(getIt(), getIt()))` (الموجود: {actual})."
+      },
+      "impl": "SessionsRepositoryImpl"
+    },
+    {
+      "id": "s5-di-login",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "Login",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register the Login use case (found: {actual}).",
+        "ar": "سجّل حالة الاستخدام Login (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-di-get",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "GetTodaySessions",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register GetTodaySessions (found: {actual}).",
+        "ar": "سجّل GetTodaySessions (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-di-checkin",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "CheckIn",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register CheckIn (found: {actual}).",
+        "ar": "سجّل CheckIn (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-di-sync",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "SyncPendingCheckIns",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register SyncPendingCheckIns (found: {actual}).",
+        "ar": "سجّل SyncPendingCheckIns (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-di-authbloc",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "AuthBloc",
+      "lifetime": "factory",
+      "message": {
+        "en": "Register AuthBloc with registerFactory (found: {actual}).",
+        "ar": "سجّل AuthBloc عبر registerFactory (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-di-sessionsbloc",
+      "type": "registered",
+      "file": "lib/core/di/injection.dart",
+      "service": "SessionsBloc",
+      "lifetime": "factory",
+      "message": {
+        "en": "Register SessionsBloc with registerFactory (found: {actual}).",
+        "ar": "سجّل SessionsBloc عبر registerFactory (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s5-di-complete",
+      "type": "diComplete",
+      "file": "lib/core/di/injection.dart",
+      "message": {
+        "en": "{type} needs {dep}, which is not registered. At runtime get_it throws: {error}",
+        "ar": "يحتاج {type} إلى {dep} وهو غير مسجّل. وقت التشغيل يرمي get_it: {error}"
+      }
+    },
+    {
+      "id": "s5-di-login-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s5-di-sessions",
+      "type": "scenario",
+      "scenario": "sessions_load",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Loading sessions does not complete: {reason}",
+        "ar": "تحميل الجلسات لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s5-di-queue",
+      "type": "scenario",
+      "scenario": "checkin",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "An offline check-in is not queued: {reason}",
+        "ar": "تسجيل الحضور دون اتصال لا يدخل الطابور: {reason}"
+      }
+    },
+    {
+      "id": "s5-di-syncs",
+      "type": "scenario",
+      "scenario": "sync",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Sync does not complete: {reason}",
+        "ar": "المزامنة لا تكتمل: {reason}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s5-pub",
+      "title": {
+        "en": "Install equatable, look at the new tree",
+        "ar": "ثبّت equatable وانظر إلى الشجرة الجديدة"
+      },
+      "instructions": {
+        "en": "Run `flutter pub add equatable`.\n\nYour files moved into `lib/features/auth` and `lib/features/sessions`, each with `data/`, `domain/` and `presentation/`. The imports were rewritten for you and the code is unchanged. The rule for this stage: **domain imports nothing from data or presentation, and nothing from Flutter, Dio or storage.**",
+        "ar": "نفّذ `flutter pub add equatable`.\n\nانتقلت ملفاتك إلى `lib/features/auth` و`lib/features/sessions`، ولكل منها `data/` و`domain/` و`presentation/`. أُعيدت كتابة الاستيرادات لك والكود لم يتغير. قاعدة هذه المرحلة: **لا تستورد domain شيئاً من data أو presentation، ولا من Flutter أو Dio أو التخزين.**"
+      },
+      "files": {
+        "pubspec.yaml": "readonly",
+        "lib/features/auth/data/repositories/auth_repository_impl.dart": "readonly",
+        "lib/features/sessions/data/repositories/sessions_repository_impl.dart": "readonly"
+      },
+      "open": [
+        "pubspec.yaml",
+        "lib/features/auth/data/repositories/auth_repository_impl.dart"
+      ],
+      "checks": [
+        "s5-equatable-installed"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s5-entities",
+      "title": {
+        "en": "Entities",
+        "ar": "الكيانات"
+      },
+      "instructions": {
+        "en": "Write **User** and **Session** in `domain/entities/`: plain fields, `extends Equatable`, no fromJson. Then give each model a `toEntity()` method.\n\nWhy two classes for the same data? The model follows the server's JSON; the entity follows what the app needs. When the API renames a key, only the model changes.",
+        "ar": "اكتب **User** و**Session** في `domain/entities/`: حقول عادية، و`extends Equatable`، وبلا fromJson. ثم أعطِ كل نموذج دالة `toEntity()`.\n\nلماذا صنفان للبيانات نفسها؟ النموذج يتبع JSON الخادم؛ والكيان يتبع حاجة التطبيق. عندما يعيد الـ API تسمية مفتاح، يتغير النموذج فقط."
+      },
+      "files": {
+        "lib/features/auth/domain/entities/user.dart": "edit",
+        "lib/features/sessions/domain/entities/session.dart": "edit",
+        "lib/features/auth/data/models/user_model.dart": "edit",
+        "lib/features/sessions/data/models/session_model.dart": "edit"
+      },
+      "open": [
+        "lib/features/auth/domain/entities/user.dart",
+        "lib/features/sessions/domain/entities/session.dart",
+        "lib/features/auth/data/models/user_model.dart"
+      ],
+      "checks": [
+        "s5-user-class",
+        "s5-user-fields",
+        "s5-session-class",
+        "s5-session-fields",
+        "s5-usermodel-entity",
+        "s5-sessionmodel-entity",
+        "s5-domain-pure",
+        "s5-entities-login"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s5-repos",
+      "title": {
+        "en": "Repository contracts",
+        "ar": "عقود المستودعات"
+      },
+      "instructions": {
+        "en": "- In `domain/repositories/`: `abstract class AuthRepository` and `abstract class SessionsRepository`, returning **entities**.\n- In `data/repositories/`: rename your classes to `AuthRepositoryImpl implements AuthRepository` and `SessionsRepositoryImpl implements SessionsRepository`, add `@override`, and map models with `toEntity()`.\n\nThe rename breaks two places, and fixing them is the point:\n\n- the blocs: import `domain/repositories/...` instead of the impl file (the type stays `AuthRepository`, now the contract);\n- injection.dart: `registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt(), getIt()))`, same for sessions.\n\nThis is dependency inversion: the domain owns the interface, the data layer depends on it.",
+        "ar": "- في `domain/repositories/`: `abstract class AuthRepository` و`abstract class SessionsRepository`، تعيدان **كيانات**.\n- في `data/repositories/`: أعد تسمية أصنافك إلى `AuthRepositoryImpl implements AuthRepository` و`SessionsRepositoryImpl implements SessionsRepository`، وأضف `@override`، وحوّل النماذج عبر `toEntity()`.\n\nتكسر إعادة التسمية مكانين، وإصلاحهما هو المقصود:\n\n- الـ Blocs: استورد `domain/repositories/...` بدل ملف التطبيق (يبقى النوع `AuthRepository`، وهو الآن العقد)؛\n- injection.dart: `registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt(), getIt()))`، والمثل للجلسات.\n\nهذا هو عكس الاعتمادية: domain تملك الواجهة، وطبقة البيانات تعتمد عليها."
+      },
+      "files": {
+        "lib/features/auth/domain/repositories/auth_repository.dart": "edit",
+        "lib/features/sessions/domain/repositories/sessions_repository.dart": "edit",
+        "lib/features/auth/data/repositories/auth_repository_impl.dart": "edit",
+        "lib/features/sessions/data/repositories/sessions_repository_impl.dart": "edit",
+        "lib/features/auth/presentation/bloc/auth_bloc.dart": "edit",
+        "lib/features/sessions/presentation/bloc/sessions_bloc.dart": "edit",
+        "lib/core/di/injection.dart": "edit",
+        "lib/features/auth/domain/entities/user.dart": "readonly",
+        "lib/features/sessions/domain/entities/session.dart": "readonly"
+      },
+      "open": [
+        "lib/features/auth/domain/repositories/auth_repository.dart",
+        "lib/features/auth/data/repositories/auth_repository_impl.dart",
+        "lib/features/sessions/domain/repositories/sessions_repository.dart",
+        "lib/features/sessions/data/repositories/sessions_repository_impl.dart"
+      ],
+      "checks": [
+        "s5-arepo-abstract",
+        "s5-arepo-login",
+        "s5-arepo-impl",
+        "s5-arepo-impl-login",
+        "s5-srepo-abstract",
+        "s5-srepo-get",
+        "s5-srepo-checkin",
+        "s5-srepo-sync",
+        "s5-srepo-impl",
+        "s5-srepo-impl-get",
+        "s5-domain-pure",
+        "s5-repos-login",
+        "s5-repos-offline"
+      ],
+      "scenario": "sessions_cached"
+    },
+    {
+      "id": "s5-usecases",
+      "title": {
+        "en": "Use cases",
+        "ar": "حالات الاستخدام"
+      },
+      "instructions": {
+        "en": "One class per action, each with a `call` method that delegates to the **abstract** repository:\n\n- `Login(AuthRepository)`: `Future<User> call(String email, String password)`\n- `GetTodaySessions`, `CheckIn`, `SyncPendingCheckIns` with `SessionsRepository`\n\nThey look thin now. They are where rules go later (for example: no check-in after a session ended), without touching blocs or data.",
+        "ar": "صنف لكل فعل، ولكل منها دالة `call` تفوّض إلى المستودع **المجرد**:\n\n- `Login(AuthRepository)`: `Future<User> call(String email, String password)`\n- `GetTodaySessions` و`CheckIn` و`SyncPendingCheckIns` مع `SessionsRepository`\n\nتبدو رفيعة الآن. لكنها مكان القواعد لاحقاً (مثلاً: لا تسجيل حضور بعد انتهاء الجلسة)، دون لمس الـ Blocs أو البيانات."
+      },
+      "files": {
+        "lib/features/auth/domain/usecases/login.dart": "edit",
+        "lib/features/sessions/domain/usecases/get_today_sessions.dart": "edit",
+        "lib/features/sessions/domain/usecases/check_in.dart": "edit",
+        "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart": "edit",
+        "lib/features/auth/domain/repositories/auth_repository.dart": "readonly",
+        "lib/features/sessions/domain/repositories/sessions_repository.dart": "readonly"
+      },
+      "open": [
+        "lib/features/auth/domain/usecases/login.dart",
+        "lib/features/sessions/domain/usecases/get_today_sessions.dart",
+        "lib/features/sessions/domain/usecases/check_in.dart",
+        "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart"
+      ],
+      "checks": [
+        "s5-uc-login",
+        "s5-uc-login-call",
+        "s5-uc-login-dep",
+        "s5-uc-login-calls",
+        "s5-uc-get",
+        "s5-uc-get-dep",
+        "s5-uc-get-calls",
+        "s5-uc-checkin",
+        "s5-uc-checkin-dep",
+        "s5-uc-checkin-calls",
+        "s5-uc-sync",
+        "s5-uc-sync-dep",
+        "s5-uc-sync-calls",
+        "s5-domain-pure"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s5-bloc",
+      "title": {
+        "en": "Blocs on use cases",
+        "ar": "Blocs على حالات الاستخدام"
+      },
+      "instructions": {
+        "en": "- `AuthBloc(this._login)`: `final user = await _login(event.email, event.password);`\n- `AuthSuccess` holds a **User** entity: update auth_state.dart to import the entity, not the model.\n- `SessionsBloc(this._getToday, this._checkIn, this._syncPending)`.\n\nAfter this, nothing under `presentation/` imports `data/`.",
+        "ar": "- `AuthBloc(this._login)`: `final user = await _login(event.email, event.password);`\n- تحمل `AuthSuccess` كياناً **User**: عدّل auth_state.dart ليستورد الكيان لا النموذج.\n- `SessionsBloc(this._getToday, this._checkIn, this._syncPending)`.\n\nبعد ذلك لا يستورد أي ملف تحت `presentation/` شيئاً من `data/`."
+      },
+      "files": {
+        "lib/features/auth/presentation/bloc/auth_bloc.dart": "edit",
+        "lib/features/auth/presentation/bloc/auth_state.dart": "edit",
+        "lib/features/sessions/presentation/bloc/sessions_bloc.dart": "edit",
+        "lib/features/auth/presentation/bloc/auth_event.dart": "readonly",
+        "lib/features/sessions/presentation/bloc/sessions_event.dart": "readonly",
+        "lib/features/sessions/presentation/bloc/sessions_state.dart": "readonly",
+        "lib/features/auth/presentation/pages/login_page.dart": "readonly",
+        "lib/features/sessions/presentation/pages/sessions_page.dart": "readonly",
+        "lib/features/auth/domain/usecases/login.dart": "readonly",
+        "lib/features/sessions/domain/usecases/get_today_sessions.dart": "readonly",
+        "lib/features/sessions/domain/usecases/check_in.dart": "readonly",
+        "lib/features/sessions/domain/usecases/sync_pending_check_ins.dart": "readonly"
+      },
+      "open": [
+        "lib/features/auth/presentation/bloc/auth_bloc.dart",
+        "lib/features/auth/presentation/bloc/auth_state.dart",
+        "lib/features/sessions/presentation/bloc/sessions_bloc.dart"
+      ],
+      "checks": [
+        "s5-abloc-login",
+        "s5-sbloc-get",
+        "s5-sbloc-checkin",
+        "s5-sbloc-sync",
+        "s5-sbloc-no-repo",
+        "s5-abloc-emits",
+        "s5-sbloc-emits",
+        "s5-presentation-pure",
+        "s5-bloc-login"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s5-di",
+      "title": {
+        "en": "Wire the layers",
+        "ar": "اربط الطبقات"
+      },
+      "instructions": {
+        "en": "Update `core/di/injection.dart`:\n\n- repositories by their **domain** type: `registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt(), getIt()))`\n- the four use cases (lazy singletons)\n- `SessionsBloc(getIt(), getIt(), getIt())`\n\ninjection.dart is the one file allowed to know every layer.",
+        "ar": "حدّث `core/di/injection.dart`:\n\n- المستودعات بنوعها في **domain**: `registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt(), getIt()))`\n- حالات الاستخدام الأربع (lazy singletons)\n- `SessionsBloc(getIt(), getIt(), getIt())`\n\ninjection.dart هو الملف الوحيد المسموح له بمعرفة كل الطبقات."
+      },
+      "files": {
+        "lib/core/di/injection.dart": "edit",
+        "lib/main.dart": "readonly",
+        "lib/core/network/dio_client.dart": "readonly",
+        "lib/features/auth/data/repositories/auth_repository_impl.dart": "readonly",
+        "lib/features/sessions/data/repositories/sessions_repository_impl.dart": "readonly",
+        "lib/features/auth/presentation/bloc/auth_bloc.dart": "readonly",
+        "lib/features/sessions/presentation/bloc/sessions_bloc.dart": "readonly"
+      },
+      "open": [
+        "lib/core/di/injection.dart"
+      ],
+      "checks": [
+        "s5-di-arepo",
+        "s5-di-srepo",
+        "s5-di-login",
+        "s5-di-get",
+        "s5-di-checkin",
+        "s5-di-sync",
+        "s5-di-authbloc",
+        "s5-di-sessionsbloc",
+        "s5-di-complete",
+        "s5-domain-pure",
+        "s5-presentation-pure",
+        "s5-di-login-ok",
+        "s5-di-sessions",
+        "s5-di-queue",
+        "s5-di-syncs"
+      ],
+      "scenario": "sync",
+      "done": {
+        "en": "Hader now follows clean architecture: UI → Bloc → use case → repository contract ← implementation → data sources. Swap Dio, storage or the UI and the domain does not change.",
+        "ar": "يتبع Hader الآن المعمارية النظيفة: الواجهة ← Bloc ← حالة الاستخدام ← عقد المستودع → التطبيق ← مصادر البيانات. بدّل Dio أو التخزين أو الواجهة ولن تتغير domain."
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "login_ok",
+      "title": {
+        "en": "Log in (correct password)",
+        "ar": "تسجيل الدخول (كلمة مرور صحيحة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "hader123"
+      },
+      "expect": [
+        {
+          "step": "s5-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The login request did not succeed. Last error: {error}",
+            "ar": "لم ينجح طلب الدخول. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s5-pub",
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s5-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "usecase",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s5-bloc",
+          "gate": [
+            "s5-abloc-login"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "repo",
+          "kind": "call",
+          "label": "AuthRepository.login({email})",
+          "step": "s5-usecases",
+          "gate": [
+            "s5-uc-login-calls"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s5-pub"
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s5-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/features/auth/data/datasources/auth_remote_data_source.dart",
+              "class": "AuthRemoteDataSource",
+              "method": "login"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "(token, UserModel)",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "saveToken(token)",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": {
+            "en": "secure write('{key}')",
+            "ar": "كتابة آمنة ('{key}')"
+          },
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/features/auth/data/datasources/auth_local_data_source.dart",
+              "class": "AuthLocalDataSource",
+              "method": "saveToken"
+            },
+            "store": "secure",
+            "value": "response.token"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "User({user})",
+          "step": "s5-repos",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s5-arepo-impl-login"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "User({user})",
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "LoginPage",
+        "bloc": "AuthBloc",
+        "usecase": "Login",
+        "repo": "AuthRepositoryImpl",
+        "remote": "AuthRemoteDataSource",
+        "local": "AuthLocalDataSource",
+        "storage": "FlutterSecureStorage"
+      }
+    },
+    {
+      "id": "login_wrong",
+      "title": {
+        "en": "Log in (wrong password)",
+        "ar": "تسجيل الدخول (كلمة مرور خاطئة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "wrong-pass"
+      },
+      "expect": [
+        {
+          "step": "s5-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "error"
+          ],
+          "reason": {
+            "en": "A wrong password must end in an error.",
+            "ar": "يجب أن تنتهي كلمة المرور الخاطئة بخطأ."
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s5-pub",
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s5-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "usecase",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s5-bloc",
+          "gate": [
+            "s5-abloc-login"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "repo",
+          "kind": "call",
+          "label": "AuthRepository.login({email})",
+          "step": "s5-usecases",
+          "gate": [
+            "s5-uc-login-calls"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s5-pub"
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s5-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/features/auth/data/datasources/auth_remote_data_source.dart",
+              "class": "AuthRemoteDataSource",
+              "method": "login"
+            },
+            "expect": 401
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "(token, UserModel)",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "saveToken(token)",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": {
+            "en": "secure write('{key}')",
+            "ar": "كتابة آمنة ('{key}')"
+          },
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/features/auth/data/datasources/auth_local_data_source.dart",
+              "class": "AuthLocalDataSource",
+              "method": "saveToken"
+            },
+            "store": "secure",
+            "value": "response.token"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "User({user})",
+          "step": "s5-repos",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s5-arepo-impl-login"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "User({user})",
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/auth/presentation/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "LoginPage",
+        "bloc": "AuthBloc",
+        "usecase": "Login",
+        "repo": "AuthRepositoryImpl",
+        "remote": "AuthRemoteDataSource",
+        "local": "AuthLocalDataSource",
+        "storage": "FlutterSecureStorage"
+      }
+    },
+    {
+      "id": "sessions_load",
+      "title": {
+        "en": "Load today's sessions",
+        "ar": "تحميل جلسات اليوم"
+      },
+      "setup": [
+        "login_ok"
+      ],
+      "expect": [
+        {
+          "step": "s5-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "GET /sessions/today did not succeed. Last error: {error}",
+            "ar": "لم ينجح GET /sessions/today. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoadSessions)",
+          "step": "s5-pub",
+          "console": [
+            {
+              "en": "SessionsPage.initState → add(LoadSessions)",
+              "ar": "SessionsPage.initState ← add(LoadSessions)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoading",
+          "step": "s5-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "usecase",
+          "kind": "call",
+          "label": "getTodaySessions()",
+          "step": "s5-bloc",
+          "gate": [
+            "s5-sbloc-get"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "repo",
+          "kind": "call",
+          "label": "SessionsRepository.getToday()",
+          "step": "s5-usecases",
+          "gate": [
+            "s5-uc-get-calls"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "fetchToday()",
+          "step": "s5-pub"
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "GET /sessions/today",
+          "step": "s5-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_remote_data_source.dart",
+              "class": "SessionsRemoteDataSource",
+              "method": "fetchToday"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "cacheSessions(models)",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "cacheSessions"
+            },
+            "store": "prefs",
+            "value": "response"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "List<Session> ({count})",
+          "step": "s5-repos",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s5-srepo-impl-get"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<Session> ({count})",
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "readCached()",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "read",
+          "label": "getString('{key}')",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "read",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "readCached"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": {
+            "en": "cached List<Session> ({count})",
+            "ar": "List<Session> من النسخة المخزنة ({count})"
+          },
+          "step": "s5-repos",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<Session> ({count})",
+          "step": "s5-usecases",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s5-pub",
+          "when": [
+            "hit"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s5-pub",
+          "when": [
+            "miss"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "usecase": "GetTodaySessions",
+        "repo": "SessionsRepositoryImpl",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    },
+    {
+      "id": "sessions_cached",
+      "title": {
+        "en": "Load sessions after a previous online load",
+        "ar": "تحميل الجلسات بعد تحميل سابق مع الاتصال"
+      },
+      "setup": [
+        "login_ok",
+        "sessions_load"
+      ],
+      "expect": [
+        {
+          "step": "s5-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ]
+        },
+        {
+          "step": "s5-pub",
+          "when": [
+            "offline"
+          ],
+          "conds": [
+            "hit"
+          ],
+          "reason": {
+            "en": "Offline, the cache read found nothing, though sessions were loaded online before. Last error: {error}",
+            "ar": "دون اتصال لم تجد قراءة النسخة المخزنة شيئاً، رغم تحميل الجلسات سابقاً مع الاتصال. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoadSessions)",
+          "step": "s5-pub",
+          "console": [
+            {
+              "en": "SessionsPage.initState → add(LoadSessions)",
+              "ar": "SessionsPage.initState ← add(LoadSessions)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoading",
+          "step": "s5-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "usecase",
+          "kind": "call",
+          "label": "getTodaySessions()",
+          "step": "s5-bloc",
+          "gate": [
+            "s5-sbloc-get"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "repo",
+          "kind": "call",
+          "label": "SessionsRepository.getToday()",
+          "step": "s5-usecases",
+          "gate": [
+            "s5-uc-get-calls"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "fetchToday()",
+          "step": "s5-pub"
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "GET /sessions/today",
+          "step": "s5-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_remote_data_source.dart",
+              "class": "SessionsRemoteDataSource",
+              "method": "fetchToday"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "cacheSessions(models)",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "cacheSessions"
+            },
+            "store": "prefs",
+            "value": "response"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "List<Session> ({count})",
+          "step": "s5-repos",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s5-srepo-impl-get"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<Session> ({count})",
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "readCached()",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "read",
+          "label": "getString('{key}')",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "read",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "readCached"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": {
+            "en": "cached List<Session> ({count})",
+            "ar": "List<Session> من النسخة المخزنة ({count})"
+          },
+          "step": "s5-repos",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<Session> ({count})",
+          "step": "s5-usecases",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s5-pub",
+          "when": [
+            "hit"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s5-pub",
+          "when": [
+            "miss"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "usecase": "GetTodaySessions",
+        "repo": "SessionsRepositoryImpl",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    },
+    {
+      "id": "checkin",
+      "title": {
+        "en": "Check in to Software Architecture (s2)",
+        "ar": "تسجيل الحضور في Software Architecture (s2)"
+      },
+      "setup": [
+        "login_ok"
+      ],
+      "inputs": {
+        "sessionId": "s2",
+        "id": "s2",
+        "checkedAt": "2026-12-11T09:58:00.000Z"
+      },
+      "expect": [
+        {
+          "step": "s5-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The check-in request did not succeed. Last error: {error}",
+            "ar": "لم ينجح طلب تسجيل الحضور. آخر خطأ: {error}"
+          }
+        },
+        {
+          "step": "s5-pub",
+          "when": [
+            "offline"
+          ],
+          "conds": [
+            "queued"
+          ],
+          "reason": {
+            "en": "Offline, the check-in was not saved to the queue. Last error: {error}",
+            "ar": "دون اتصال لم يُحفظ تسجيل الحضور في الطابور. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(CheckInPressed('{sessionId}'))",
+          "step": "s5-pub",
+          "console": [
+            {
+              "en": "SessionsPage: tap \"Check in\" on {sessionId}",
+              "ar": "SessionsPage: ضغط \"Check in\" على {sessionId}"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "usecase",
+          "kind": "call",
+          "label": "checkIn('{sessionId}')",
+          "step": "s5-bloc",
+          "gate": [
+            "s5-sbloc-checkin"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "repo",
+          "kind": "call",
+          "label": "SessionsRepository.checkIn('{sessionId}')",
+          "step": "s5-usecases",
+          "gate": [
+            "s5-uc-checkin-calls"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "checkIn('{sessionId}', checkedAt)",
+          "step": "s5-pub"
+        },
+        {
+          "from": "remote",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /sessions/{sessionId}/check-in",
+          "step": "s5-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_remote_data_source.dart",
+              "class": "SessionsRemoteDataSource",
+              "method": "checkIn"
+            },
+            "expect": 201
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "201",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "true",
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "true",
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "CheckInSuccess",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "CheckInPressed",
+            "phase": "success",
+            "state": "CheckInSuccess"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "enqueueCheckIn('{sessionId}', checkedAt)",
+          "step": "s5-pub",
+          "when": [
+            "offline"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": {
+            "en": "setString('{key}') queue: {count}",
+            "ar": "setString('{key}') الطابور: {count}"
+          },
+          "step": "s5-pub",
+          "when": [
+            "offline"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "enqueue",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "enqueueCheckIn"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "false",
+          "step": "s5-usecases",
+          "when": [
+            "offline"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "false",
+          "step": "s5-usecases",
+          "when": [
+            "offline"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "CheckInQueued",
+          "step": "s5-pub",
+          "when": [
+            "offline"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "CheckInPressed",
+            "phase": "success",
+            "state": "CheckInQueued"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-pub",
+          "when": [
+            "online",
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "online",
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "online",
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s5-pub",
+          "when": [
+            "online",
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "CheckInPressed",
+            "phase": "failure",
+            "state": "SessionsError"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "usecase": "CheckIn",
+        "repo": "SessionsRepositoryImpl",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    },
+    {
+      "id": "sync",
+      "title": {
+        "en": "Sync check-ins made offline",
+        "ar": "مزامنة عمليات الحضور دون اتصال"
+      },
+      "setup": [
+        "login_ok",
+        "checkin@offline"
+      ],
+      "inputs": {
+        "sessionId": "s2",
+        "id": "s2",
+        "checkedAt": "2026-12-11T09:58:00.000Z"
+      },
+      "expect": [
+        {
+          "step": "s5-pub",
+          "when": [
+            "online",
+            "queued"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The queued check-in was not accepted by the server. Last error: {error}",
+            "ar": "لم يقبل الخادم تسجيل الحضور المنتظر. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(SyncPendingRequested)",
+          "step": "s5-pub",
+          "console": [
+            {
+              "en": "SessionsPage: tap sync",
+              "ar": "SessionsPage: ضغط المزامنة"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "usecase",
+          "kind": "call",
+          "label": "syncPendingCheckIns()",
+          "step": "s5-bloc",
+          "gate": [
+            "s5-sbloc-sync"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "repo",
+          "kind": "call",
+          "label": "SessionsRepository.syncPending()",
+          "step": "s5-usecases",
+          "gate": [
+            "s5-uc-sync-calls"
+          ]
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "pendingCheckIns()",
+          "step": "s5-pub"
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "read",
+          "label": {
+            "en": "getString('{key}') → {count} queued",
+            "ar": "getString('{key}') ← {count} منتظر"
+          },
+          "step": "s5-pub",
+          "action": {
+            "type": "storage",
+            "op": "drain",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "pendingCheckIns"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "remote",
+          "kind": "call",
+          "label": "for each queued",
+          "step": "s5-pub",
+          "action": {
+            "type": "forEachQueued",
+            "hops": [
+              {
+                "from": "repo",
+                "to": "remote",
+                "kind": "call",
+                "label": "checkIn('{sessionId}', '{checkedAt}')",
+                "step": "s5-pub"
+              },
+              {
+                "from": "remote",
+                "to": "server",
+                "kind": "request",
+                "label": "POST /sessions/{sessionId}/check-in",
+                "step": "s5-pub",
+                "action": {
+                  "type": "http",
+                  "ref": {
+                    "file": "lib/features/sessions/data/datasources/sessions_remote_data_source.dart",
+                    "class": "SessionsRemoteDataSource",
+                    "method": "checkIn"
+                  },
+                  "expect": 201
+                }
+              }
+            ]
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "clearPending()",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "remove('{key}')",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "clear",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "clearPending"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": {
+            "en": "sent count",
+            "ar": "عدد المُرسل"
+          },
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "sent count",
+            "ar": "عدد المُرسل"
+          },
+          "step": "s5-usecases",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SyncCompleted",
+          "step": "s5-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "SyncPendingRequested",
+            "phase": "success",
+            "state": "SyncCompleted"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "local",
+          "kind": "call",
+          "label": "clearPending()",
+          "step": "s5-pub",
+          "when": [
+            "empty"
+          ]
+        },
+        {
+          "from": "local",
+          "to": "storage",
+          "kind": "write",
+          "label": "remove('{key}')",
+          "step": "s5-pub",
+          "when": [
+            "empty"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "clear",
+            "ref": {
+              "file": "lib/features/sessions/data/datasources/sessions_local_data_source.dart",
+              "class": "SessionsLocalDataSource",
+              "method": "clearPending"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": {
+            "en": "sent count",
+            "ar": "عدد المُرسل"
+          },
+          "step": "s5-usecases",
+          "when": [
+            "empty"
+          ]
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "sent count",
+            "ar": "عدد المُرسل"
+          },
+          "step": "s5-usecases",
+          "when": [
+            "empty"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SyncCompleted",
+          "step": "s5-pub",
+          "when": [
+            "empty"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "SyncPendingRequested",
+            "phase": "success",
+            "state": "SyncCompleted"
+          }
+        },
+        {
+          "from": "remote",
+          "to": "repo",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "repo",
+          "to": "usecase",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "usecase",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s5-usecases",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s5-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/features/sessions/presentation/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "SyncPendingRequested",
+            "phase": "failure",
+            "state": "SessionsError"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "usecase": "SyncPendingCheckIns",
+        "repo": "SessionsRepositoryImpl",
+        "remote": "SessionsRemoteDataSource",
+        "local": "SessionsLocalDataSource",
+        "storage": "SharedPreferences"
+      }
+    }
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage / SessionsPage",
+    "bloc": "AuthBloc / SessionsBloc",
+    "usecase": "Login / GetTodaySessions / CheckIn / SyncPendingCheckIns",
+    "repo": "AuthRepositoryImpl / SessionsRepositoryImpl",
+    "remote": "AuthRemoteDataSource / SessionsRemoteDataSource",
+    "local": "AuthLocalDataSource / SessionsLocalDataSource",
+    "server": "api.hader.test",
+    "storage": "FlutterSecureStorage / SharedPreferences"
+  }
+}

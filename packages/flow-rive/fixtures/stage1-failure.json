@@ -1,0 +1,48 @@
+{
+  "stageId": "stage1",
+  "nodes": [
+    "ui",
+    "service",
+    "server"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "usecase": "LoginUseCase",
+    "repo": "AuthRepository",
+    "service": "AuthService",
+    "remote": "AuthRemoteDataSource",
+    "local": "AuthLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "service",
+      "kind": "call",
+      "status": "ok",
+      "label": "login(email, password)"
+    },
+    {
+      "from": "service",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "POST /auth/login",
+      "packetId": "p1"
+    },
+    {
+      "from": "server",
+      "to": "service",
+      "kind": "response",
+      "status": "fail",
+      "label": "401 Unauthorized",
+      "packetId": "p1"
+    }
+  ],
+  "stoppedAt": {
+    "node": "service",
+    "reason": "Unhandled 401: login() throws instead of returning an error"
+  }
+}

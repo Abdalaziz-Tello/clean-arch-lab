@@ -1,0 +1,1 @@
+{"step": "s4-auth-ds", "description": "remote data source also writes the token to storage", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-remote-no-storage", "status": "fail", "message": "package:flutter_secure_storage"}]}

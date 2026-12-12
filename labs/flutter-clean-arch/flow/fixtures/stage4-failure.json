@@ -1,0 +1,65 @@
+{
+  "stageId": "stage4",
+  "nodes": [
+    "ui",
+    "bloc",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionsPage",
+    "bloc": "SessionsBloc",
+    "usecase": "Use case",
+    "repo": "SessionsRepository",
+    "service": "Service",
+    "remote": "SessionsRemoteDataSource",
+    "local": "SessionsLocalDataSource",
+    "server": "api.hader.test",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "add(CheckInPressed('s2'))"
+    },
+    {
+      "from": "bloc",
+      "to": "repo",
+      "kind": "call",
+      "status": "ok",
+      "label": "checkIn('s2')"
+    },
+    {
+      "from": "repo",
+      "to": "remote",
+      "kind": "call",
+      "status": "ok",
+      "label": "checkIn('s2', checkedAt)"
+    },
+    {
+      "from": "remote",
+      "to": "server",
+      "kind": "request",
+      "status": "fail",
+      "label": "POST /sessions/s2/check-in ✕ offline",
+      "packetId": "p1"
+    },
+    {
+      "from": "repo",
+      "to": "local",
+      "kind": "call",
+      "status": "fail",
+      "label": "enqueueCheckIn('s2', checkedAt)"
+    }
+  ],
+  "stoppedAt": {
+    "node": "repo",
+    "reason": "checkIn() has no try { ... } on DioException. Offline the check-in throws and is lost instead of waiting in the queue."
+  }
+}

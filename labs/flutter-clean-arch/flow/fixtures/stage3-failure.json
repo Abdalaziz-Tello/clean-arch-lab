@@ -1,0 +1,77 @@
+{
+  "stageId": "stage3",
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionsPage",
+    "bloc": "SessionsBloc",
+    "usecase": "Use case",
+    "repo": "Repository",
+    "service": "SessionsService",
+    "remote": "Remote source",
+    "local": "Local source",
+    "server": "api.hader.test",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "add(LoadSessions)"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "SessionsLoading"
+    },
+    {
+      "from": "bloc",
+      "to": "service",
+      "kind": "call",
+      "status": "ok",
+      "label": "fetchToday()"
+    },
+    {
+      "from": "service",
+      "to": "server",
+      "kind": "request",
+      "status": "fail",
+      "label": "GET /sessions/today ✕ offline",
+      "packetId": "p1"
+    },
+    {
+      "from": "service",
+      "to": "storage",
+      "kind": "read",
+      "status": "ok",
+      "label": "getString('sessions')"
+    },
+    {
+      "from": "service",
+      "to": "bloc",
+      "kind": "return",
+      "status": "fail",
+      "label": "DioException"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "SessionsError"
+    }
+  ],
+  "stoppedAt": {
+    "node": "ui",
+    "reason": "Offline, the cache read found nothing, though sessions were loaded online before. Last error: DioException [connection error]: The connection errored: Failed host lookup: 'api.hader.test' This indicates an error which most likely cannot be solved by the library."
+  }
+}

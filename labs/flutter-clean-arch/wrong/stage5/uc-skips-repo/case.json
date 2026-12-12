@@ -1,0 +1,1 @@
+{"step": "s5-usecases", "description": "use case returns an empty list instead of asking the repository", "scenario": "sessions_load", "online": true, "expect": [{"check": "s5-uc-get-calls", "status": "fail", "message": "never calls getToday()"}], "stop": "never calls getToday()"}

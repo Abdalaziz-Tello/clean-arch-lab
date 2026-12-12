@@ -1,0 +1,22 @@
+{
+  "name": "@arch-lab/flow-rive",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Rive data-flow renderer for arch-lab traces (FlowRenderer)",
+  "main": "dist/index.js",
+  "types": "src/index.ts",
+  "exports": {
+    ".": { "types": "./src/index.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "vite build",
+    "demo": "vite build && vite --config vite.demo.config.ts",
+    "typecheck": "tsc -p .",
+    "riv": "node scripts/build-riv.mjs"
+  },
+  "dependencies": {
+    "@arch-lab/core": "*",
+    "@rive-app/canvas": "2.59.0"
+  }
+}

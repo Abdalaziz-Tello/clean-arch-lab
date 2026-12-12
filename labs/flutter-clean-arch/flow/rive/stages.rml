@@ -1,0 +1,840 @@
+<Rive version="1" kind="fragment">
+    <!--
+      One artboard per stage, all bound to the Flow view model.
+      Geometry (keep packages/flow-rive/src/geometry.ts in step; `npm run check:geometry` compares them):
+        box 128 x 56, centred on its placement; columns at x = 92 + 208 * i; top row y = 120, bottom row y = 250
+      Paint order: first child on top. Packet, then nodes, then markers, then edges, then lanes.
+      The packet's x/y follow packetX/packetY through the Travel converter (eases over hopSeconds).
+    -->
+
+    <!-- ===================== Stage 1: ui · service · server ===================== -->
+    <Artboard defaultStateMachineId="0:1090" viewModelId="0:200" viewModelInstanceId="0:250" styleId="0:1001"
+              x="0" y="0" width="600" height="310" name="Stage 1" id="0:1000">
+        <LayoutComponentStyle name="Stage 1 Style" id="0:1001"/>
+
+        <NestedArtboard artboardId="0:400" dataBindPathIds="0:200-0:210" x="92" y="120" name="Packet" id="0:1010">
+            <NestedStateMachine animationId="0:490" name="Packet Machine"/>
+            <DataBindContext sourcePathIds="0:200-0:211" propertyKey="13" converterId="0:30"/>
+            <DataBindContext sourcePathIds="0:200-0:212" propertyKey="14" converterId="0:30"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:201" x="92" y="120" name="ui" id="0:1020">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:205" x="300" y="120" name="service" id="0:1021">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:208" x="508" y="120" name="server" id="0:1022">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+
+        <!-- broken network link (linkDown) -->
+        <Node x="404" y="120" name="Link Down" id="0:1030">
+            <DataBindContext sourcePathIds="0:200-0:214" propertyKey="18" converterId="0:31"/>
+            <Shape name="Cross">
+                <PointsPath isClosed="false" name="A">
+                    <StraightVertex x="-4" y="-4"/>
+                    <StraightVertex x="4" y="4"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="B">
+                    <StraightVertex x="4" y="-4"/>
+                    <StraightVertex x="-4" y="4"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:1200"/></Stroke>
+            </Shape>
+            <Shape name="Cut">
+                <Ellipse width="18" height="18" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF3F1719" name="Color" id="0:1201"/></Fill>
+                <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:1202"/></Stroke>
+            </Shape>
+            <Shape name="Red Wire">
+                <PointsPath isClosed="false" name="Left">
+                    <StraightVertex x="-40" y="0"/>
+                    <StraightVertex x="-12" y="0"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="Right">
+                    <StraightVertex x="12" y="0"/>
+                    <StraightVertex x="40" y="0"/>
+                </PointsPath>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FFF85149" name="Color" id="0:1203"/>
+                    <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- network edge: dashed -->
+        <Shape name="Network Edge">
+            <PointsPath isClosed="false" name="service-server">
+                <StraightVertex x="364" y="120"/>
+                <StraightVertex x="444" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:1204"/>
+                <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- in-app edges: solid -->
+        <Shape name="App Edges">
+            <PointsPath isClosed="false" name="ui-service">
+                <StraightVertex x="156" y="120"/>
+                <StraightVertex x="236" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FF6E7681" name="Color" id="0:1205"/></Stroke>
+        </Shape>
+
+        <StateMachine name="Flow Machine" id="0:1090">
+            <StateMachineLayer name="Base" id="0:1091">
+                <EntryState x="0" y="0"/>
+                <AnyState x="0" y="200"/>
+                <ExitState x="0" y="400"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Theme" id="0:1092">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:1310"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:1310" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:1311" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:1300" id="0:1310"/>
+                <AnimationState x="300" y="150" animationId="0:1301" id="0:1311"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <!-- theme: edge, lane and marker colours -->
+        <LinearAnimation duration="1" name="Theme Dark" id="0:1300">
+            <KeyedObject objectId="0:1200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1201"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3F1719" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Theme Light" id="0:1301">
+            <KeyedObject objectId="0:1200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1201"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:1205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ===================== Stage 2: ui · bloc · service · server ===================== -->
+    <Artboard defaultStateMachineId="0:2090" viewModelId="0:200" viewModelInstanceId="0:250" styleId="0:2001"
+              x="0" y="380" width="808" height="310" name="Stage 2" id="0:2000">
+        <LayoutComponentStyle name="Stage 2 Style" id="0:2001"/>
+
+        <NestedArtboard artboardId="0:400" dataBindPathIds="0:200-0:210" x="92" y="120" name="Packet" id="0:2010">
+            <NestedStateMachine animationId="0:490" name="Packet Machine"/>
+            <DataBindContext sourcePathIds="0:200-0:211" propertyKey="13" converterId="0:30"/>
+            <DataBindContext sourcePathIds="0:200-0:212" propertyKey="14" converterId="0:30"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:201" x="92" y="120" name="ui" id="0:2020">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:202" x="300" y="120" name="bloc" id="0:2021">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:205" x="508" y="120" name="service" id="0:2022">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:208" x="716" y="120" name="server" id="0:2023">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+
+        <!-- broken network link (linkDown) -->
+        <Node x="612" y="120" name="Link Down" id="0:2030">
+            <DataBindContext sourcePathIds="0:200-0:214" propertyKey="18" converterId="0:31"/>
+            <Shape name="Cross">
+                <PointsPath isClosed="false" name="A">
+                    <StraightVertex x="-4" y="-4"/>
+                    <StraightVertex x="4" y="4"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="B">
+                    <StraightVertex x="4" y="-4"/>
+                    <StraightVertex x="-4" y="4"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:2200"/></Stroke>
+            </Shape>
+            <Shape name="Cut">
+                <Ellipse width="18" height="18" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF3F1719" name="Color" id="0:2201"/></Fill>
+                <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:2202"/></Stroke>
+            </Shape>
+            <Shape name="Red Wire">
+                <PointsPath isClosed="false" name="Left">
+                    <StraightVertex x="-40" y="0"/>
+                    <StraightVertex x="-12" y="0"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="Right">
+                    <StraightVertex x="12" y="0"/>
+                    <StraightVertex x="40" y="0"/>
+                </PointsPath>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FFF85149" name="Color" id="0:2203"/>
+                    <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- network edge: dashed -->
+        <Shape name="Network Edge">
+            <PointsPath isClosed="false" name="service-server">
+                <StraightVertex x="572" y="120"/>
+                <StraightVertex x="652" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:2204"/>
+                <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- in-app edges: solid -->
+        <Shape name="App Edges">
+            <PointsPath isClosed="false" name="ui-bloc">
+                <StraightVertex x="156" y="120"/>
+                <StraightVertex x="236" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="bloc-service">
+                <StraightVertex x="364" y="120"/>
+                <StraightVertex x="444" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FF6E7681" name="Color" id="0:2205"/></Stroke>
+        </Shape>
+
+        <StateMachine name="Flow Machine" id="0:2090">
+            <StateMachineLayer name="Base" id="0:2091">
+                <EntryState x="0" y="0"/>
+                <AnyState x="0" y="200"/>
+                <ExitState x="0" y="400"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Theme" id="0:2092">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:2310"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:2310" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:2311" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:2300" id="0:2310"/>
+                <AnimationState x="300" y="150" animationId="0:2301" id="0:2311"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <!-- theme: edge, lane and marker colours -->
+        <LinearAnimation duration="1" name="Theme Dark" id="0:2300">
+            <KeyedObject objectId="0:2200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2201"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3F1719" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Theme Light" id="0:2301">
+            <KeyedObject objectId="0:2200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2201"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:2205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ===================== Stage 3: stage 2 + storage under the service ===================== -->
+    <Artboard defaultStateMachineId="0:3090" viewModelId="0:200" viewModelInstanceId="0:250" styleId="0:3001"
+              x="0" y="760" width="808" height="310" name="Stage 3" id="0:3000">
+        <LayoutComponentStyle name="Stage 3 Style" id="0:3001"/>
+
+        <NestedArtboard artboardId="0:400" dataBindPathIds="0:200-0:210" x="92" y="120" name="Packet" id="0:3010">
+            <NestedStateMachine animationId="0:490" name="Packet Machine"/>
+            <DataBindContext sourcePathIds="0:200-0:211" propertyKey="13" converterId="0:30"/>
+            <DataBindContext sourcePathIds="0:200-0:212" propertyKey="14" converterId="0:30"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:201" x="92" y="120" name="ui" id="0:3020">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:202" x="300" y="120" name="bloc" id="0:3021">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:205" x="508" y="120" name="service" id="0:3022">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:208" x="716" y="120" name="server" id="0:3023">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:209" x="508" y="250" name="storage" id="0:3024">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+
+        <!-- broken network link (linkDown) -->
+        <Node x="612" y="120" name="Link Down" id="0:3030">
+            <DataBindContext sourcePathIds="0:200-0:214" propertyKey="18" converterId="0:31"/>
+            <Shape name="Cross">
+                <PointsPath isClosed="false" name="A">
+                    <StraightVertex x="-4" y="-4"/>
+                    <StraightVertex x="4" y="4"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="B">
+                    <StraightVertex x="4" y="-4"/>
+                    <StraightVertex x="-4" y="4"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:3200"/></Stroke>
+            </Shape>
+            <Shape name="Cut">
+                <Ellipse width="18" height="18" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF3F1719" name="Color" id="0:3201"/></Fill>
+                <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:3202"/></Stroke>
+            </Shape>
+            <Shape name="Red Wire">
+                <PointsPath isClosed="false" name="Left">
+                    <StraightVertex x="-40" y="0"/>
+                    <StraightVertex x="-12" y="0"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="Right">
+                    <StraightVertex x="12" y="0"/>
+                    <StraightVertex x="40" y="0"/>
+                </PointsPath>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FFF85149" name="Color" id="0:3203"/>
+                    <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- network edge: dashed -->
+        <Shape name="Network Edge">
+            <PointsPath isClosed="false" name="service-server">
+                <StraightVertex x="572" y="120"/>
+                <StraightVertex x="652" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:3204"/>
+                <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- device edges (local source / storage): dotted -->
+        <Shape name="Device Edges">
+            <PointsPath isClosed="false" name="service-storage">
+                <StraightVertex x="508" y="148"/>
+                <StraightVertex x="508" y="222"/>
+            </PointsPath>
+            <Stroke thickness="2" cap="round" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:3205"/>
+                <DashPath name="Dots"><Dash length="0.1" name="On"/><Dash length="4.5" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- in-app edges: solid -->
+        <Shape name="App Edges">
+            <PointsPath isClosed="false" name="ui-bloc">
+                <StraightVertex x="156" y="120"/>
+                <StraightVertex x="236" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="bloc-service">
+                <StraightVertex x="364" y="120"/>
+                <StraightVertex x="444" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FF6E7681" name="Color" id="0:3206"/></Stroke>
+        </Shape>
+
+        <StateMachine name="Flow Machine" id="0:3090">
+            <StateMachineLayer name="Base" id="0:3091">
+                <EntryState x="0" y="0"/>
+                <AnyState x="0" y="200"/>
+                <ExitState x="0" y="400"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Theme" id="0:3092">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:3310"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:3310" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:3311" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:3300" id="0:3310"/>
+                <AnimationState x="300" y="150" animationId="0:3301" id="0:3311"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <!-- theme: edge, lane and marker colours -->
+        <LinearAnimation duration="1" name="Theme Dark" id="0:3300">
+            <KeyedObject objectId="0:3200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3201"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3F1719" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3206"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Theme Light" id="0:3301">
+            <KeyedObject objectId="0:3200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3201"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:3206"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ===================== Stage 4: repository with remote and local sources ===================== -->
+    <Artboard defaultStateMachineId="0:4090" viewModelId="0:200" viewModelInstanceId="0:250" styleId="0:4001"
+              x="0" y="1140" width="1016" height="310" name="Stage 4" id="0:4000">
+        <LayoutComponentStyle name="Stage 4 Style" id="0:4001"/>
+
+        <NestedArtboard artboardId="0:400" dataBindPathIds="0:200-0:210" x="92" y="120" name="Packet" id="0:4010">
+            <NestedStateMachine animationId="0:490" name="Packet Machine"/>
+            <DataBindContext sourcePathIds="0:200-0:211" propertyKey="13" converterId="0:30"/>
+            <DataBindContext sourcePathIds="0:200-0:212" propertyKey="14" converterId="0:30"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:201" x="92" y="120" name="ui" id="0:4020">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:202" x="300" y="120" name="bloc" id="0:4021">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:204" x="508" y="120" name="repo" id="0:4022">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:206" x="716" y="120" name="remote" id="0:4023">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:208" x="924" y="120" name="server" id="0:4024">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:207" x="716" y="250" name="local" id="0:4025">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:209" x="924" y="250" name="storage" id="0:4026">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+
+        <!-- broken network link (linkDown) -->
+        <Node x="820" y="120" name="Link Down" id="0:4030">
+            <DataBindContext sourcePathIds="0:200-0:214" propertyKey="18" converterId="0:31"/>
+            <Shape name="Cross">
+                <PointsPath isClosed="false" name="A">
+                    <StraightVertex x="-4" y="-4"/>
+                    <StraightVertex x="4" y="4"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="B">
+                    <StraightVertex x="4" y="-4"/>
+                    <StraightVertex x="-4" y="4"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:4200"/></Stroke>
+            </Shape>
+            <Shape name="Cut">
+                <Ellipse width="18" height="18" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF3F1719" name="Color" id="0:4201"/></Fill>
+                <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:4202"/></Stroke>
+            </Shape>
+            <Shape name="Red Wire">
+                <PointsPath isClosed="false" name="Left">
+                    <StraightVertex x="-40" y="0"/>
+                    <StraightVertex x="-12" y="0"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="Right">
+                    <StraightVertex x="12" y="0"/>
+                    <StraightVertex x="40" y="0"/>
+                </PointsPath>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FFF85149" name="Color" id="0:4203"/>
+                    <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- network edge: dashed -->
+        <Shape name="Network Edge">
+            <PointsPath isClosed="false" name="remote-server">
+                <StraightVertex x="780" y="120"/>
+                <StraightVertex x="860" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:4204"/>
+                <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- device edges (local source / storage): dotted -->
+        <Shape name="Device Edges">
+            <PointsPath isClosed="false" name="local-storage">
+                <StraightVertex x="780" y="250"/>
+                <StraightVertex x="860" y="250"/>
+            </PointsPath>
+            <Stroke thickness="2" cap="round" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:4205"/>
+                <DashPath name="Dots"><Dash length="0.1" name="On"/><Dash length="4.5" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- in-app edges: solid -->
+        <Shape name="App Edges">
+            <PointsPath isClosed="false" name="ui-bloc">
+                <StraightVertex x="156" y="120"/>
+                <StraightVertex x="236" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="bloc-repo">
+                <StraightVertex x="364" y="120"/>
+                <StraightVertex x="444" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="repo-remote">
+                <StraightVertex x="572" y="120"/>
+                <StraightVertex x="652" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="repo-local">
+                <StraightVertex x="552.8" y="148"/>
+                <StraightVertex x="671.2" y="222"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FF6E7681" name="Color" id="0:4206"/></Stroke>
+        </Shape>
+
+        <StateMachine name="Flow Machine" id="0:4090">
+            <StateMachineLayer name="Base" id="0:4091">
+                <EntryState x="0" y="0"/>
+                <AnyState x="0" y="200"/>
+                <ExitState x="0" y="400"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Theme" id="0:4092">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:4310"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:4310" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:4311" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:4300" id="0:4310"/>
+                <AnimationState x="300" y="150" animationId="0:4301" id="0:4311"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <!-- theme: edge, lane and marker colours -->
+        <LinearAnimation duration="1" name="Theme Dark" id="0:4300">
+            <KeyedObject objectId="0:4200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4201"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3F1719" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4206"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Theme Light" id="0:4301">
+            <KeyedObject objectId="0:4200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4201"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:4206"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ===================== Stage 5: use case and repository contract in the domain ===================== -->
+    <Artboard defaultStateMachineId="0:5090" viewModelId="0:200" viewModelInstanceId="0:250" styleId="0:5001"
+              x="0" y="1520" width="1224" height="310" name="Stage 5" id="0:5000">
+        <LayoutComponentStyle name="Stage 5 Style" id="0:5001"/>
+
+        <NestedArtboard artboardId="0:400" dataBindPathIds="0:200-0:210" x="92" y="120" name="Packet" id="0:5010">
+            <NestedStateMachine animationId="0:490" name="Packet Machine"/>
+            <DataBindContext sourcePathIds="0:200-0:211" propertyKey="13" converterId="0:30"/>
+            <DataBindContext sourcePathIds="0:200-0:212" propertyKey="14" converterId="0:30"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:201" x="92" y="120" name="ui" id="0:5020">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:202" x="300" y="120" name="bloc" id="0:5021">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:203" x="508" y="120" name="usecase" id="0:5022">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:204" x="716" y="120" name="repo" id="0:5023">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:206" x="924" y="120" name="remote" id="0:5024">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:208" x="1132" y="120" name="server" id="0:5025">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:207" x="924" y="250" name="local" id="0:5026">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+        <NestedArtboard artboardId="0:300" dataBindPathIds="0:200-0:209" x="1132" y="250" name="storage" id="0:5027">
+            <NestedStateMachine animationId="0:390" name="Node Machine"/>
+        </NestedArtboard>
+
+        <!-- broken network link (linkDown) -->
+        <Node x="1028" y="120" name="Link Down" id="0:5030">
+            <DataBindContext sourcePathIds="0:200-0:214" propertyKey="18" converterId="0:31"/>
+            <Shape name="Cross">
+                <PointsPath isClosed="false" name="A">
+                    <StraightVertex x="-4" y="-4"/>
+                    <StraightVertex x="4" y="4"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="B">
+                    <StraightVertex x="4" y="-4"/>
+                    <StraightVertex x="-4" y="4"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:5200"/></Stroke>
+            </Shape>
+            <Shape name="Cut">
+                <Ellipse width="18" height="18" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF3F1719" name="Color" id="0:5201"/></Fill>
+                <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:5202"/></Stroke>
+            </Shape>
+            <Shape name="Red Wire">
+                <PointsPath isClosed="false" name="Left">
+                    <StraightVertex x="-40" y="0"/>
+                    <StraightVertex x="-12" y="0"/>
+                </PointsPath>
+                <PointsPath isClosed="false" name="Right">
+                    <StraightVertex x="12" y="0"/>
+                    <StraightVertex x="40" y="0"/>
+                </PointsPath>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FFF85149" name="Color" id="0:5203"/>
+                    <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- network edge: dashed -->
+        <Shape name="Network Edge">
+            <PointsPath isClosed="false" name="remote-server">
+                <StraightVertex x="988" y="120"/>
+                <StraightVertex x="1068" y="120"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:5204"/>
+                <DashPath name="Dashes"><Dash length="5" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- device edges (local source / storage): dotted -->
+        <Shape name="Device Edges">
+            <PointsPath isClosed="false" name="local-storage">
+                <StraightVertex x="988" y="250"/>
+                <StraightVertex x="1068" y="250"/>
+            </PointsPath>
+            <Stroke thickness="2" cap="round" name="Stroke">
+                <SolidColor colorValue="FF6E7681" name="Color" id="0:5205"/>
+                <DashPath name="Dots"><Dash length="0.1" name="On"/><Dash length="4.5" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+        <!-- in-app edges: solid -->
+        <Shape name="App Edges">
+            <PointsPath isClosed="false" name="ui-bloc">
+                <StraightVertex x="156" y="120"/>
+                <StraightVertex x="236" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="bloc-usecase">
+                <StraightVertex x="364" y="120"/>
+                <StraightVertex x="444" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="usecase-repo">
+                <StraightVertex x="572" y="120"/>
+                <StraightVertex x="652" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="repo-remote">
+                <StraightVertex x="780" y="120"/>
+                <StraightVertex x="860" y="120"/>
+            </PointsPath>
+            <PointsPath isClosed="false" name="repo-local">
+                <StraightVertex x="760.8" y="148"/>
+                <StraightVertex x="879.2" y="222"/>
+            </PointsPath>
+            <Stroke thickness="1.5" name="Stroke"><SolidColor colorValue="FF6E7681" name="Color" id="0:5206"/></Stroke>
+        </Shape>
+
+        <!-- lane: Presentation -->
+        <Text x="18" y="28" sizingValue="autoWidth" wrapValue="noWrap" name="Presentation Caption">
+            <TextStylePaint fontSize="10" letterSpacing="1.2" fontAssetId="0:21" name="Presentation Caption Style" id="0:5060">
+                <Fill name="Fill"><SolidColor colorValue="FF8B949E" name="Color" id="0:5207"/></Fill>
+            </TextStylePaint>
+            <TextStylePaint fontSize="10" fontAssetId="0:20" name="Presentation Note Style" id="0:5070">
+                <Fill name="Fill"><SolidColor colorValue="FF8B949E" name="Color" id="0:5208"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:5060" text="PRESENTATION" name="Caption"/>
+            <TextValueRun styleId="0:5070" text="" name="Note"/>
+        </Text>
+        <Shape x="196" y="120" name="Presentation Lane">
+            <Rectangle width="360" height="148" cornerRadiusTL="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="0A8B949E" name="Color" id="0:5209"/></Fill>
+            <Stroke thickness="1" name="Stroke">
+                <SolidColor colorValue="FF3D444D" name="Color" id="0:5210"/>
+                <DashPath name="Dashes"><Dash length="4" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+
+        <!-- lane: Domain -->
+        <Text x="434" y="28" sizingValue="autoWidth" wrapValue="noWrap" name="Domain Caption">
+            <TextStylePaint fontSize="10" letterSpacing="1.2" fontAssetId="0:21" name="Domain Caption Style" id="0:5061">
+                <Fill name="Fill"><SolidColor colorValue="FF79B8FF" name="Color" id="0:5211"/></Fill>
+            </TextStylePaint>
+            <TextStylePaint fontSize="10" fontAssetId="0:20" name="Domain Note Style" id="0:5071">
+                <Fill name="Fill"><SolidColor colorValue="FF8B949E" name="Color" id="0:5212"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:5061" text="DOMAIN" name="Caption"/>
+            <TextValueRun styleId="0:5071" text="  use case · abstract repository" name="Note"/>
+        </Text>
+        <Shape x="612" y="120" name="Domain Lane">
+            <Rectangle width="360" height="148" cornerRadiusTL="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="144C9AFF" name="Color" id="0:5213"/></Fill>
+            <Stroke thickness="1" name="Stroke">
+                <SolidColor colorValue="FF4C9AFF" name="Color" id="0:5214"/>
+                <DashPath name="Dashes"><Dash length="4" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+
+        <!-- lane: Data -->
+        <Text x="850" y="28" sizingValue="autoWidth" wrapValue="noWrap" name="Data Caption">
+            <TextStylePaint fontSize="10" letterSpacing="1.2" fontAssetId="0:21" name="Data Caption Style" id="0:5062">
+                <Fill name="Fill"><SolidColor colorValue="FF8B949E" name="Color" id="0:5215"/></Fill>
+            </TextStylePaint>
+            <TextStylePaint fontSize="10" fontAssetId="0:20" name="Data Note Style" id="0:5072">
+                <Fill name="Fill"><SolidColor colorValue="FF8B949E" name="Color" id="0:5216"/></Fill>
+            </TextStylePaint>
+            <TextValueRun styleId="0:5062" text="DATA" name="Caption"/>
+            <TextValueRun styleId="0:5072" text="" name="Note"/>
+        </Text>
+        <Shape x="924" y="170" name="Data Lane">
+            <Rectangle width="152" height="248" cornerRadiusTL="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="0A8B949E" name="Color" id="0:5217"/></Fill>
+            <Stroke thickness="1" name="Stroke">
+                <SolidColor colorValue="FF3D444D" name="Color" id="0:5218"/>
+                <DashPath name="Dashes"><Dash length="4" name="On"/><Dash length="4" name="Off"/></DashPath>
+            </Stroke>
+        </Shape>
+
+        <StateMachine name="Flow Machine" id="0:5090">
+            <StateMachineLayer name="Base" id="0:5091">
+                <EntryState x="0" y="0"/>
+                <AnyState x="0" y="200"/>
+                <ExitState x="0" y="400"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Theme" id="0:5092">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:5310"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:5310" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:5311" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:200-0:215" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:5300" id="0:5310"/>
+                <AnimationState x="300" y="150" animationId="0:5301" id="0:5311"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <!-- theme: edge, lane and marker colours -->
+        <LinearAnimation duration="1" name="Theme Dark" id="0:5300">
+            <KeyedObject objectId="0:5200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5201"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3F1719" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5206"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5207"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5208"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5209"><KeyedProperty property="colorValue"><KeyFrameColor value="0A8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5210"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3D444D" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5211"><KeyedProperty property="colorValue"><KeyFrameColor value="FF79B8FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5212"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5213"><KeyedProperty property="colorValue"><KeyFrameColor value="144C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5214"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5215"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5216"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5217"><KeyedProperty property="colorValue"><KeyFrameColor value="0A8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5218"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3D444D" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Theme Light" id="0:5301">
+            <KeyedObject objectId="0:5200"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5201"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5202"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5203"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5204"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5205"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5206"><KeyedProperty property="colorValue"><KeyFrameColor value="FF98A1B0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5207"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5208"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5209"><KeyedProperty property="colorValue"><KeyFrameColor value="0F5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5210"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC9D0DB" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5211"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5212"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5213"><KeyedProperty property="colorValue"><KeyFrameColor value="0F2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5214"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5215"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5216"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5217"><KeyedProperty property="colorValue"><KeyFrameColor value="0F5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:5218"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC9D0DB" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+</Rive>

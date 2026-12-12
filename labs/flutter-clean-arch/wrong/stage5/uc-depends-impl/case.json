@@ -1,0 +1,1 @@
+{"step": "s5-usecases", "description": "use case receives AuthRepositoryImpl instead of the abstract contract", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-uc-login-dep", "status": "fail", "message": "AuthRepositoryImpl"}, {"check": "s5-domain-pure", "status": "fail", "message": "/data/"}], "stop": "never calls login()"}

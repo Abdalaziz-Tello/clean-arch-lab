@@ -1,0 +1,1559 @@
+{
+  "id": "stage3",
+  "title": {
+    "en": "3 · get_it + cache in the service",
+    "ar": "٣ · get_it + تخزين مؤقت في الخدمة"
+  },
+  "intro": {
+    "en": "Attendance starts: today's sessions. The token must survive restarts and the list must show offline, so the service gets SharedPreferences, and get_it builds the object graph once.",
+    "ar": "يبدأ الحضور: جلسات اليوم. يجب أن يبقى الرمز بعد إعادة التشغيل وأن تظهر القائمة دون اتصال، لذا تحصل الخدمة على SharedPreferences، ويبني get_it شبكة الكائنات مرة واحدة."
+  },
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server",
+    "storage"
+  ],
+  "allowedPackages": [
+    "get_it",
+    "shared_preferences"
+  ],
+  "files": {
+    "lib/main.dart": {
+      "starter": "starters/stage3/lib/main.dart",
+      "owner": "lab"
+    },
+    "lib/models/user_model.dart": {
+      "starter": "starters/stage1/lib/models/user_model.dart"
+    },
+    "lib/models/session_model.dart": {
+      "starter": "starters/stage3/lib/models/session_model.dart"
+    },
+    "lib/core/dio_client.dart": {
+      "starter": "starters/stage2/lib/core/dio_client.dart"
+    },
+    "lib/core/injection.dart": {
+      "starter": "starters/stage3/lib/core/injection.dart"
+    },
+    "lib/services/auth_service.dart": {
+      "starter": "starters/stage1/lib/services/auth_service.dart"
+    },
+    "lib/services/sessions_service.dart": {
+      "starter": "starters/stage3/lib/services/sessions_service.dart"
+    },
+    "lib/bloc/auth_event.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_event.dart"
+    },
+    "lib/bloc/auth_state.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_state.dart"
+    },
+    "lib/bloc/auth_bloc.dart": {
+      "starter": "starters/stage2/lib/bloc/auth_bloc.dart"
+    },
+    "lib/bloc/sessions_event.dart": {
+      "starter": "starters/stage3/lib/bloc/sessions_event.dart",
+      "owner": "lab"
+    },
+    "lib/bloc/sessions_state.dart": {
+      "starter": "starters/stage3/lib/bloc/sessions_state.dart",
+      "owner": "lab"
+    },
+    "lib/bloc/sessions_bloc.dart": {
+      "starter": "starters/stage3/lib/bloc/sessions_bloc.dart"
+    },
+    "lib/pages/login_page.dart": {
+      "starter": "starters/stage1/lib/pages/login_page.dart"
+    },
+    "lib/pages/sessions_page.dart": {
+      "starter": "starters/stage3/lib/pages/sessions_page.dart",
+      "owner": "lab"
+    }
+  },
+  "jobs": {
+    "file": "lib/services/sessions_service.dart",
+    "class": "SessionsService"
+  },
+  "checks": [
+    {
+      "id": "s3-getit-installed",
+      "type": "packageInstalled",
+      "package": "get_it",
+      "message": {
+        "en": "get_it is not in pubspec.yaml. Run `flutter pub add get_it shared_preferences`.",
+        "ar": "حزمة get_it ليست في pubspec.yaml. نفّذ `flutter pub add get_it shared_preferences`."
+      }
+    },
+    {
+      "id": "s3-prefs-installed",
+      "type": "packageInstalled",
+      "package": "shared_preferences",
+      "message": {
+        "en": "shared_preferences is not in pubspec.yaml. Run `flutter pub add shared_preferences`.",
+        "ar": "حزمة shared_preferences ليست في pubspec.yaml. نفّذ `flutter pub add shared_preferences`."
+      }
+    },
+    {
+      "id": "s3-auth-dep",
+      "type": "dependsOn",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "on": "SharedPreferences",
+      "message": {
+        "en": "AuthService must receive SharedPreferences in its constructor (found: {actual}) to save the token.",
+        "ar": "يجب أن يستقبل AuthService كائن SharedPreferences في المُنشئ (الموجود: {actual}) ليحفظ الرمز."
+      }
+    },
+    {
+      "id": "s3-auth-writes",
+      "type": "calls",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "callee": {
+        "name": "setString",
+        "receiverType": "SharedPreferences"
+      },
+      "message": {
+        "en": "login() never saves the token with prefs.setString(...). Without it the app forgets the session on restart and the next request has no Authorization header.",
+        "ar": "لا تحفظ login() الرمز عبر prefs.setString(...). بدونه ينسى التطبيق الجلسة عند إعادة التشغيل ولا يحمل الطلب التالي ترويسة Authorization."
+      }
+    },
+    {
+      "id": "s3-auth-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s3-dio-dep",
+      "type": "dependsOn",
+      "file": "lib/core/dio_client.dart",
+      "class": "DioClient",
+      "on": "SharedPreferences",
+      "message": {
+        "en": "DioClient must receive SharedPreferences (found: {actual}) so its interceptor can read the token.",
+        "ar": "يجب أن يستقبل DioClient كائن SharedPreferences (الموجود: {actual}) ليقرأ المعترض الرمز."
+      }
+    },
+    {
+      "id": "s3-token-keys",
+      "type": "storageKeysMatch",
+      "write": {
+        "file": "lib/services/auth_service.dart",
+        "class": "AuthService",
+        "method": "login"
+      },
+      "read": {
+        "file": "lib/core/dio_client.dart",
+        "class": "DioClient",
+        "method": "DioClient"
+      },
+      "message": {
+        "en": "The token is written as {writeKey} but the interceptor reads {readKey}. A different key reads null, so every request goes out without a token and gets 401. {problem}",
+        "ar": "يُكتب الرمز بالمفتاح {writeKey} لكن المعترض يقرأ {readKey}. المفتاح المختلف يقرأ null، فتخرج كل الطلبات بلا رمز وتحصل على 401. {problem}"
+      }
+    },
+    {
+      "id": "s3-auth-header",
+      "type": "dioHeader",
+      "header": "Authorization",
+      "equals": "Bearer TOKEN",
+      "message": {
+        "en": "Requests carry Authorization: '{actual}', expected '{expected}' (TOKEN = the saved token). The server only accepts the exact form `Bearer <token>`.",
+        "ar": "تحمل الطلبات Authorization: '{actual}'، والمتوقع '{expected}' (TOKEN هو الرمز المحفوظ). الخادم يقبل الشكل `Bearer <token>` فقط."
+      }
+    },
+    {
+      "id": "s3-model-class",
+      "type": "class",
+      "file": "lib/models/session_model.dart",
+      "class": "SessionModel",
+      "message": {
+        "en": "session_model.dart must declare `class SessionModel`.",
+        "ar": "يجب أن يعرّف session_model.dart الصنف `class SessionModel`."
+      }
+    },
+    {
+      "id": "s3-model-fields",
+      "type": "fields",
+      "file": "lib/models/session_model.dart",
+      "class": "SessionModel",
+      "fields": [
+        "id",
+        "title",
+        "room",
+        "startsAt"
+      ],
+      "message": {
+        "en": "SessionModel is missing: {missing}. The sessions page shows title and room; check-in needs id.",
+        "ar": "ينقص SessionModel: {missing}. صفحة الجلسات تعرض title وroom؛ وتسجيل الحضور يحتاج id."
+      }
+    },
+    {
+      "id": "s3-model-fromjson",
+      "type": "method",
+      "file": "lib/models/session_model.dart",
+      "class": "SessionModel",
+      "method": "fromJson",
+      "kind": "factory",
+      "message": {
+        "en": "Add `factory SessionModel.fromJson(Map<String, dynamic> json)`.",
+        "ar": "أضف `factory SessionModel.fromJson(Map<String, dynamic> json)`."
+      }
+    },
+    {
+      "id": "s3-model-keys",
+      "type": "jsonKeys",
+      "file": "lib/models/session_model.dart",
+      "class": "SessionModel",
+      "sample": "sessions.0",
+      "message": {
+        "en": "fromJson reads json['{key}'], but each session has only: {keys}. The cast would throw \"type 'Null' is not a subtype of type 'String'\".",
+        "ar": "تقرأ fromJson المفتاح json['{key}']، لكن كل جلسة تحوي فقط: {keys}. سيرمي التحويل الخطأ \"type 'Null' is not a subtype of type 'String'\"."
+      }
+    },
+    {
+      "id": "s3-model-tojson",
+      "type": "method",
+      "file": "lib/models/session_model.dart",
+      "class": "SessionModel",
+      "method": "toJson",
+      "message": {
+        "en": "Add `Map<String, dynamic> toJson()`: the cache turns sessions back into JSON text.",
+        "ar": "أضف `Map<String, dynamic> toJson()`؛ التخزين المؤقت يعيد الجلسات إلى نص JSON."
+      }
+    },
+    {
+      "id": "s3-svc-dio",
+      "type": "dependsOn",
+      "file": "lib/services/sessions_service.dart",
+      "class": "SessionsService",
+      "on": "Dio",
+      "message": {
+        "en": "SessionsService must receive the shared Dio (found: {actual}): it carries the baseUrl and the Authorization interceptor.",
+        "ar": "يجب أن يستقبل SessionsService عميل Dio المشترك (الموجود: {actual})؛ فهو يحمل baseUrl ومعترض Authorization."
+      }
+    },
+    {
+      "id": "s3-svc-prefs",
+      "type": "dependsOn",
+      "file": "lib/services/sessions_service.dart",
+      "class": "SessionsService",
+      "on": "SharedPreferences",
+      "message": {
+        "en": "SessionsService must receive SharedPreferences (found: {actual}) to keep the offline cache.",
+        "ar": "يجب أن يستقبل SessionsService كائن SharedPreferences (الموجود: {actual}) ليحفظ نسخة العمل دون اتصال."
+      }
+    },
+    {
+      "id": "s3-svc-method",
+      "type": "method",
+      "file": "lib/services/sessions_service.dart",
+      "class": "SessionsService",
+      "method": "fetchToday",
+      "returns": "Future<List<SessionModel>>",
+      "message": {
+        "en": "Keep `Future<List<SessionModel>> fetchToday()` (found: {actual}).",
+        "ar": "أبقِ `Future<List<SessionModel>> fetchToday()` (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s3-svc-get",
+      "type": "calls",
+      "file": "lib/services/sessions_service.dart",
+      "class": "SessionsService",
+      "method": "fetchToday",
+      "callee": {
+        "name": "get",
+        "receiverType": "Dio"
+      },
+      "message": {
+        "en": "fetchToday() never calls get on Dio.",
+        "ar": "لا تستدعي fetchToday() الدالة get على Dio."
+      }
+    },
+    {
+      "id": "s3-svc-catches",
+      "type": "catches",
+      "file": "lib/services/sessions_service.dart",
+      "class": "SessionsService",
+      "method": "fetchToday",
+      "exception": "DioException",
+      "message": {
+        "en": "fetchToday() has no try { ... } on DioException. Offline, dio throws a connection error and the cache is never read.",
+        "ar": "لا تحوي fetchToday() على try { ... } on DioException. دون اتصال ترمي dio خطأ اتصال ولا تُقرأ النسخة المخزنة أبداً."
+      }
+    },
+    {
+      "id": "s3-svc-cache-keys",
+      "type": "storageKeysMatch",
+      "write": {
+        "file": "lib/services/sessions_service.dart",
+        "class": "SessionsService",
+        "method": "fetchToday"
+      },
+      "read": {
+        "file": "lib/services/sessions_service.dart",
+        "class": "SessionsService",
+        "method": "fetchToday"
+      },
+      "message": {
+        "en": "The cache is written as {writeKey} but read as {readKey}, so offline the read is always empty. {problem}",
+        "ar": "تُكتب النسخة المخزنة بالمفتاح {writeKey} وتُقرأ بالمفتاح {readKey}، فتكون القراءة فارغة دائماً دون اتصال. {problem}"
+      }
+    },
+    {
+      "id": "s3-svc-online",
+      "type": "scenario",
+      "scenario": "sessions_load",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Loading sessions online fails: {reason}",
+        "ar": "تحميل الجلسات مع الاتصال يفشل: {reason}"
+      }
+    },
+    {
+      "id": "s3-svc-offline",
+      "type": "scenario",
+      "scenario": "sessions_cached",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "Offline, the sessions loaded earlier are not shown from the cache: {reason}",
+        "ar": "دون اتصال لا تُعرض الجلسات المحمّلة سابقاً من النسخة المخزنة: {reason}"
+      }
+    },
+    {
+      "id": "s3-bloc-class",
+      "type": "class",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "extends": "Bloc",
+      "message": {
+        "en": "SessionsBloc must extend Bloc<SessionsEvent, SessionsState> (found: {actual}).",
+        "ar": "يجب أن يرث SessionsBloc من Bloc<SessionsEvent, SessionsState> (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s3-bloc-dep",
+      "type": "dependsOn",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "on": "SessionsService",
+      "message": {
+        "en": "SessionsBloc must receive the SessionsService in its constructor (found: {actual}).",
+        "ar": "يجب أن يستقبل SessionsBloc الخدمة SessionsService في المُنشئ (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s3-bloc-calls",
+      "type": "calls",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "callee": {
+        "name": "fetchToday",
+        "receiverType": "SessionsService"
+      },
+      "message": {
+        "en": "SessionsBloc never calls fetchToday() on its service.",
+        "ar": "لا يستدعي SessionsBloc الدالة fetchToday() على خدمته."
+      }
+    },
+    {
+      "id": "s3-bloc-emits",
+      "type": "emits",
+      "file": "lib/bloc/sessions_bloc.dart",
+      "class": "SessionsBloc",
+      "event": "LoadSessions",
+      "states": [
+        "SessionsLoading",
+        "SessionsLoaded"
+      ],
+      "onError": "SessionsError",
+      "message": {
+        "en": "On LoadSessions emit SessionsLoading, then SessionsLoaded, and SessionsError in catch (found: {actual}). Offline with an empty cache the service rethrows; without the catch the page spins forever.",
+        "ar": "عند LoadSessions أصدر SessionsLoading ثم SessionsLoaded، وSessionsError في catch (الموجود: {actual}). دون اتصال ومع نسخة مخزنة فارغة تعيد الخدمة رمي الخطأ؛ بدون catch يدور مؤشر التحميل للأبد."
+      }
+    },
+    {
+      "id": "s3-bloc-offline-empty",
+      "type": "scenario",
+      "scenario": "sessions_load",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "Offline with nothing cached, the page must show SessionsError: {reason}",
+        "ar": "دون اتصال ومع عدم وجود نسخة مخزنة، يجب أن تعرض الصفحة SessionsError: {reason}"
+      }
+    },
+    {
+      "id": "s3-di-prefs",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SharedPreferences",
+      "lifetime": "singleton",
+      "message": {
+        "en": "Register SharedPreferences: `final prefs = await SharedPreferences.getInstance(); getIt.registerSingleton<SharedPreferences>(prefs);` (found: {actual}). It is async, so it is created once before runApp.",
+        "ar": "سجّل SharedPreferences: `final prefs = await SharedPreferences.getInstance(); getIt.registerSingleton<SharedPreferences>(prefs);` (الموجود: {actual}). إنشاؤها غير متزامن، لذا تُنشأ مرة قبل runApp."
+      }
+    },
+    {
+      "id": "s3-di-dio",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "Dio",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register `getIt.registerLazySingleton<Dio>(() => DioClient(getIt()).dio)` (found: {actual}). One Dio for the whole app.",
+        "ar": "سجّل `getIt.registerLazySingleton<Dio>(() => DioClient(getIt()).dio)` (الموجود: {actual}). عميل Dio واحد للتطبيق كله."
+      }
+    },
+    {
+      "id": "s3-di-auth",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "AuthService",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register AuthService as a lazy singleton (found: {actual}).",
+        "ar": "سجّل AuthService كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s3-di-sessions",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SessionsService",
+      "lifetime": "lazySingleton",
+      "message": {
+        "en": "Register SessionsService as a lazy singleton (found: {actual}).",
+        "ar": "سجّل SessionsService كـ lazy singleton (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s3-di-authbloc",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "AuthBloc",
+      "lifetime": "factory",
+      "message": {
+        "en": "Register AuthBloc with registerFactory (found: {actual}). BlocProvider closes its bloc on dispose; a singleton bloc would be closed and reused.",
+        "ar": "سجّل AuthBloc عبر registerFactory (الموجود: {actual}). يغلق BlocProvider الـ Bloc عند التخلص منه؛ والـ Bloc المفرد سيُغلق ثم يُعاد استخدامه."
+      }
+    },
+    {
+      "id": "s3-di-sessionsbloc",
+      "type": "registered",
+      "file": "lib/core/injection.dart",
+      "service": "SessionsBloc",
+      "lifetime": "factory",
+      "message": {
+        "en": "Register SessionsBloc with registerFactory (found: {actual}).",
+        "ar": "سجّل SessionsBloc عبر registerFactory (الموجود: {actual})."
+      }
+    },
+    {
+      "id": "s3-di-complete",
+      "type": "diComplete",
+      "file": "lib/core/injection.dart",
+      "message": {
+        "en": "{type} needs {dep}, which is not registered. At runtime get_it throws: {error}",
+        "ar": "يحتاج {type} إلى {dep} وهو غير مسجّل. وقت التشغيل يرمي get_it: {error}"
+      }
+    },
+    {
+      "id": "s3-di-login",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login does not complete: {reason}",
+        "ar": "تسجيل الدخول لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s3-di-sessions-ok",
+      "type": "scenario",
+      "scenario": "sessions_load",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Loading sessions does not complete: {reason}",
+        "ar": "تحميل الجلسات لا يكتمل: {reason}"
+      }
+    },
+    {
+      "id": "s3-jobs",
+      "type": "jobs",
+      "file": "lib/services/sessions_service.dart",
+      "class": "SessionsService",
+      "expect": 2,
+      "message": {
+        "en": "Expected SessionsService to have two jobs; found: {jobs}.",
+        "ar": "المتوقع أن تكون لدى SessionsService مهمتان؛ الموجود: {jobs}."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s3-pub",
+      "title": {
+        "en": "Install get_it and shared_preferences",
+        "ar": "ثبّت get_it وshared_preferences"
+      },
+      "instructions": {
+        "en": "Run `flutter pub add get_it shared_preferences`.\n\n**get_it** is a service locator: you register how to build each object once, and main.dart asks for blocs. **shared_preferences** stores small key/value data on the device.",
+        "ar": "نفّذ `flutter pub add get_it shared_preferences`.\n\n**get_it** محدِّد خدمات: تسجّل طريقة بناء كل كائن مرة واحدة، وmain.dart يطلب الـ Blocs. **shared_preferences** تخزن بيانات صغيرة بنظام مفتاح/قيمة على الجهاز."
+      },
+      "files": {
+        "pubspec.yaml": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "pubspec.yaml",
+        "lib/main.dart"
+      ],
+      "checks": [
+        "s3-getit-installed",
+        "s3-prefs-installed"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s3-token",
+      "title": {
+        "en": "Save the token",
+        "ar": "احفظ الرمز"
+      },
+      "instructions": {
+        "en": "The login response has a `token`. Save it so the next requests (and the next app start) can use it.\n\n- `AuthService(this._dio, this._prefs)`\n- after a successful POST: `await _prefs.setString('token', data['token'] as String)`\n\nRun and open **Device Storage**: the token sits in a plain XML file.",
+        "ar": "تحوي استجابة الدخول `token`. احفظه لتستخدمه الطلبات التالية (وتشغيل التطبيق التالي).\n\n- `AuthService(this._dio, this._prefs)`\n- بعد نجاح POST: `await _prefs.setString('token', data['token'] as String)`\n\nشغّل وافتح **تخزين الجهاز**: الرمز موجود في ملف XML نصي واضح."
+      },
+      "files": {
+        "lib/services/auth_service.dart": "edit",
+        "lib/models/user_model.dart": "readonly"
+      },
+      "open": [
+        "lib/services/auth_service.dart"
+      ],
+      "checks": [
+        "s3-auth-dep",
+        "s3-auth-writes",
+        "s3-auth-ok"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s3-header",
+      "title": {
+        "en": "Send the token on every request",
+        "ar": "أرسل الرمز مع كل طلب"
+      },
+      "instructions": {
+        "en": "GET /sessions/today needs `Authorization: Bearer <token>`. Put it in the **interceptor**, once, instead of in every call:\n\n- `DioClient(this._prefs)`\n- in onRequest: read the token with the **same key** you saved it under; if not null, set `options.headers['Authorization'] = 'Bearer $token'`.",
+        "ar": "يحتاج GET /sessions/today إلى `Authorization: Bearer <token>`. ضعه في **المعترض** مرة واحدة بدل كل طلب:\n\n- `DioClient(this._prefs)`\n- في onRequest: اقرأ الرمز **بالمفتاح نفسه** الذي حفظته به؛ وإن لم يكن null فضع `options.headers['Authorization'] = 'Bearer $token'`."
+      },
+      "files": {
+        "lib/core/dio_client.dart": "edit",
+        "lib/services/auth_service.dart": "readonly"
+      },
+      "open": [
+        "lib/core/dio_client.dart"
+      ],
+      "checks": [
+        "s3-dio-dep",
+        "s3-token-keys",
+        "s3-auth-header"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s3-model",
+      "title": {
+        "en": "SessionModel",
+        "ar": "النموذج SessionModel"
+      },
+      "instructions": {
+        "en": "Mirror one session of the JSON list (see the comment) with `fromJson` and `toJson`.",
+        "ar": "طابق جلسة واحدة من قائمة JSON (انظر التعليق) مع `fromJson` و`toJson`."
+      },
+      "files": {
+        "lib/models/session_model.dart": "edit"
+      },
+      "checks": [
+        "s3-model-class",
+        "s3-model-fields",
+        "s3-model-fromjson",
+        "s3-model-keys",
+        "s3-model-tojson"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s3-service",
+      "title": {
+        "en": "SessionsService with a cache",
+        "ar": "SessionsService مع تخزين مؤقت"
+      },
+      "instructions": {
+        "en": "`fetchToday()`:\n\n- `try`: `_dio.get('/sessions/today')`, save `jsonEncode(list)` with `setString(cacheKey, ...)`, return the models\n- `on DioException`: `getString(cacheKey)`; if null `rethrow`, else decode and return it\n\nRun online, then switch to **Offline** and run again: the list now comes from Device Storage.",
+        "ar": "`fetchToday()`:\n\n- `try`: استدعِ `_dio.get('/sessions/today')`، واحفظ `jsonEncode(list)` عبر `setString(cacheKey, ...)`، ثم أعد النماذج\n- `on DioException`: استدعِ `getString(cacheKey)`؛ إن كانت null فاستخدم `rethrow`، وإلا فك الترميز وأعدها\n\nشغّل مع الاتصال، ثم بدّل إلى **غير متصل** وشغّل مجدداً: القائمة تأتي الآن من تخزين الجهاز."
+      },
+      "files": {
+        "lib/services/sessions_service.dart": "edit",
+        "lib/models/session_model.dart": "readonly",
+        "lib/core/dio_client.dart": "readonly"
+      },
+      "open": [
+        "lib/services/sessions_service.dart"
+      ],
+      "checks": [
+        "s3-svc-dio",
+        "s3-svc-prefs",
+        "s3-svc-method",
+        "s3-svc-get",
+        "s3-svc-catches",
+        "s3-svc-cache-keys",
+        "s3-svc-online",
+        "s3-svc-offline"
+      ],
+      "scenario": "sessions_load"
+    },
+    {
+      "id": "s3-bloc",
+      "title": {
+        "en": "SessionsBloc",
+        "ar": "SessionsBloc"
+      },
+      "instructions": {
+        "en": "Same shape as AuthBloc: `on<LoadSessions>` emits SessionsLoading, then SessionsLoaded(sessions); in catch SessionsError(message). The events, states and page are given.",
+        "ar": "الشكل نفسه كـ AuthBloc: `on<LoadSessions>` يُصدر SessionsLoading ثم SessionsLoaded(sessions)؛ وفي catch يُصدر SessionsError(message). الأحداث والحالات والصفحة معطاة."
+      },
+      "files": {
+        "lib/bloc/sessions_bloc.dart": "edit",
+        "lib/bloc/sessions_event.dart": "readonly",
+        "lib/bloc/sessions_state.dart": "readonly",
+        "lib/pages/sessions_page.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/bloc/sessions_bloc.dart"
+      ],
+      "checks": [
+        "s3-bloc-class",
+        "s3-bloc-dep",
+        "s3-bloc-calls",
+        "s3-bloc-emits",
+        "s3-bloc-offline-empty"
+      ],
+      "scenario": "sessions_load"
+    },
+    {
+      "id": "s3-di",
+      "title": {
+        "en": "Wire everything with get_it",
+        "ar": "اربط كل شيء عبر get_it"
+      },
+      "instructions": {
+        "en": "main.dart now calls `await configureDependencies()` and asks `getIt<AuthBloc>()`. Register:\n\n- `SharedPreferences` (singleton, awaited)\n- `Dio` via `DioClient(getIt()).dio`, `AuthService`, `SessionsService` (lazy singletons)\n- `AuthBloc`, `SessionsBloc` (factories)\n\nEvery constructor dependency must be registered too.",
+        "ar": "يستدعي main.dart الآن `await configureDependencies()` ويطلب `getIt<AuthBloc>()`. سجّل:\n\n- `SharedPreferences` (مفرد، بعد await)\n- `Dio` عبر `DioClient(getIt()).dio`، و`AuthService` و`SessionsService` (lazy singletons)\n- `AuthBloc` و`SessionsBloc` (factories)\n\nكل اعتمادية في المُنشئات يجب أن تُسجَّل أيضاً."
+      },
+      "files": {
+        "lib/core/injection.dart": "edit",
+        "lib/main.dart": "readonly",
+        "lib/core/dio_client.dart": "readonly",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/services/sessions_service.dart": "readonly",
+        "lib/bloc/sessions_bloc.dart": "readonly",
+        "lib/bloc/auth_bloc.dart": "readonly"
+      },
+      "open": [
+        "lib/core/injection.dart",
+        "lib/main.dart"
+      ],
+      "checks": [
+        "s3-di-prefs",
+        "s3-di-dio",
+        "s3-di-auth",
+        "s3-di-sessions",
+        "s3-di-authbloc",
+        "s3-di-sessionsbloc",
+        "s3-di-complete",
+        "s3-di-login",
+        "s3-di-sessions-ok"
+      ],
+      "scenario": "sessions_load"
+    },
+    {
+      "id": "s3-jobs",
+      "title": {
+        "en": "Look again: the service has two jobs",
+        "ar": "انظر مجدداً: للخدمة مهمتان"
+      },
+      "instructions": {
+        "en": "Open **SessionsService** and the **Two jobs** panel. It now:\n\n1. talks HTTP (Dio, paths, status codes), and\n2. manages device storage (keys, JSON caching, fallback rules).\n\nTwo reasons to change in one class: testing the cache needs a fake network, and swapping storage touches HTTP code. Stage 4 splits them into a remote and a local data source behind a repository. Press **Run** to finish the stage.",
+        "ar": "افتح **SessionsService** ولوحة **مهمتان**. الخدمة الآن:\n\n1. تتكلم HTTP (Dio والمسارات ورموز الحالة)، و\n2. تدير تخزين الجهاز (المفاتيح وتخزين JSON وقواعد الرجوع).\n\nسببان للتغيير في صنف واحد: اختبار التخزين المؤقت يحتاج شبكة مزيفة، وتبديل التخزين يمس كود HTTP. تفصلهما المرحلة الرابعة إلى مصدر بيانات بعيد ومحلي خلف مستودع. اضغط **تشغيل** لإنهاء المرحلة."
+      },
+      "files": {
+        "lib/services/sessions_service.dart": "readonly"
+      },
+      "open": [
+        "lib/services/sessions_service.dart"
+      ],
+      "checks": [
+        "s3-jobs"
+      ],
+      "scenario": "sessions_load",
+      "panels": [
+        "jobs"
+      ],
+      "done": {
+        "en": "SessionsService = network + storage. Next stage gives each job its own class.",
+        "ar": "SessionsService = شبكة + تخزين. المرحلة القادمة تعطي كل مهمة صنفها الخاص."
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "login_ok",
+      "title": {
+        "en": "Log in (correct password)",
+        "ar": "تسجيل الدخول (كلمة مرور صحيحة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "hader123"
+      },
+      "expect": [
+        {
+          "step": "s3-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The login request did not succeed. Last error: {error}",
+            "ar": "لم ينجح طلب الدخول. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s3-pub",
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s3-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "service",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s3-pub"
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s3-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "service",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s3-token",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s3-auth-writes"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "store": "prefs",
+            "value": "response.token"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s3-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s3-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s3-pub",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s3-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "LoginPage",
+        "bloc": "AuthBloc",
+        "service": "AuthService"
+      }
+    },
+    {
+      "id": "login_wrong",
+      "title": {
+        "en": "Log in (wrong password)",
+        "ar": "تسجيل الدخول (كلمة مرور خاطئة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "wrong-pass"
+      },
+      "expect": [
+        {
+          "step": "s3-pub",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "error"
+          ],
+          "reason": {
+            "en": "A wrong password must end in an error.",
+            "ar": "يجب أن تنتهي كلمة المرور الخاطئة بخطأ."
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoginPressed)",
+          "step": "s3-pub",
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → add(LoginPressed)",
+              "ar": "LoginPage: ضغط \"Log in\" ← add(LoginPressed)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthLoading",
+          "step": "s3-pub",
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "service",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s3-pub"
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s3-pub",
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "expect": 401
+          }
+        },
+        {
+          "from": "service",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s3-token",
+          "when": [
+            "ok"
+          ],
+          "gate": [
+            "s3-auth-writes"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "store": "prefs",
+            "value": "response.token"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s3-pub",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthSuccess",
+          "step": "s3-pub",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s3-pub",
+          "when": [
+            "error"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "AuthFailure",
+          "step": "s3-pub",
+          "when": [
+            "error"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/auth_bloc.dart",
+              "class": "AuthBloc",
+              "method": "AuthBloc"
+            },
+            "event": "LoginPressed",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "LoginPage",
+        "bloc": "AuthBloc",
+        "service": "AuthService"
+      }
+    },
+    {
+      "id": "sessions_load",
+      "title": {
+        "en": "Load today's sessions",
+        "ar": "تحميل جلسات اليوم"
+      },
+      "setup": [
+        "login_ok"
+      ],
+      "expect": [
+        {
+          "step": "s3-service",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "GET /sessions/today did not succeed. Last error: {error}",
+            "ar": "لم ينجح GET /sessions/today. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoadSessions)",
+          "step": "s3-bloc",
+          "console": [
+            {
+              "en": "SessionsPage.initState → add(LoadSessions)",
+              "ar": "SessionsPage.initState ← add(LoadSessions)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoading",
+          "step": "s3-bloc",
+          "gate": [
+            "s3-bloc-emits"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "service",
+          "kind": "call",
+          "label": "fetchToday()",
+          "step": "s3-bloc",
+          "gate": [
+            "s3-bloc-calls"
+          ]
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "GET /sessions/today",
+          "step": "s3-service",
+          "gate": [
+            "s3-svc-method"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/sessions_service.dart",
+              "class": "SessionsService",
+              "method": "fetchToday"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "service",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s3-service",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/services/sessions_service.dart",
+              "class": "SessionsService",
+              "method": "fetchToday"
+            },
+            "store": "prefs",
+            "value": "response"
+          }
+        },
+        {
+          "from": "service",
+          "to": "storage",
+          "kind": "read",
+          "label": "getString('{key}')",
+          "step": "s3-service",
+          "when": [
+            "error"
+          ],
+          "gate": [
+            "s3-svc-catches"
+          ],
+          "ref": {
+            "file": "lib/services/sessions_service.dart",
+            "class": "SessionsService",
+            "method": "fetchToday"
+          },
+          "action": {
+            "type": "storage",
+            "op": "read",
+            "ref": {
+              "file": "lib/services/sessions_service.dart",
+              "class": "SessionsService",
+              "method": "fetchToday"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s3-bloc",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s3-bloc",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "cached ({count})",
+            "ar": "من النسخة المخزنة ({count})"
+          },
+          "step": "s3-bloc",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s3-bloc",
+          "when": [
+            "hit"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s3-bloc",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s3-bloc",
+          "when": [
+            "miss"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "service": "SessionsService"
+      }
+    },
+    {
+      "id": "sessions_cached",
+      "title": {
+        "en": "Load sessions after a previous online load",
+        "ar": "تحميل الجلسات بعد تحميل سابق مع الاتصال"
+      },
+      "setup": [
+        "login_ok",
+        "sessions_load"
+      ],
+      "expect": [
+        {
+          "step": "s3-service",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ]
+        },
+        {
+          "step": "s3-service",
+          "when": [
+            "offline"
+          ],
+          "conds": [
+            "hit"
+          ],
+          "reason": {
+            "en": "Offline, the cache read found nothing, though sessions were loaded online before. Last error: {error}",
+            "ar": "دون اتصال لم تجد قراءة النسخة المخزنة شيئاً، رغم تحميل الجلسات سابقاً مع الاتصال. آخر خطأ: {error}"
+          }
+        }
+      ],
+      "hops": [
+        {
+          "from": "ui",
+          "to": "bloc",
+          "kind": "call",
+          "label": "add(LoadSessions)",
+          "step": "s3-bloc",
+          "console": [
+            {
+              "en": "SessionsPage.initState → add(LoadSessions)",
+              "ar": "SessionsPage.initState ← add(LoadSessions)"
+            }
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoading",
+          "step": "s3-bloc",
+          "gate": [
+            "s3-bloc-emits"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "start"
+          }
+        },
+        {
+          "from": "bloc",
+          "to": "service",
+          "kind": "call",
+          "label": "fetchToday()",
+          "step": "s3-bloc",
+          "gate": [
+            "s3-bloc-calls"
+          ]
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "GET /sessions/today",
+          "step": "s3-service",
+          "gate": [
+            "s3-svc-method"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/sessions_service.dart",
+              "class": "SessionsService",
+              "method": "fetchToday"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "service",
+          "to": "storage",
+          "kind": "write",
+          "label": "setString('{key}')",
+          "step": "s3-service",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "storage",
+            "op": "write",
+            "ref": {
+              "file": "lib/services/sessions_service.dart",
+              "class": "SessionsService",
+              "method": "fetchToday"
+            },
+            "store": "prefs",
+            "value": "response"
+          }
+        },
+        {
+          "from": "service",
+          "to": "storage",
+          "kind": "read",
+          "label": "getString('{key}')",
+          "step": "s3-service",
+          "when": [
+            "error"
+          ],
+          "gate": [
+            "s3-svc-catches"
+          ],
+          "ref": {
+            "file": "lib/services/sessions_service.dart",
+            "class": "SessionsService",
+            "method": "fetchToday"
+          },
+          "action": {
+            "type": "storage",
+            "op": "read",
+            "ref": {
+              "file": "lib/services/sessions_service.dart",
+              "class": "SessionsService",
+              "method": "fetchToday"
+            },
+            "store": "prefs"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "List<SessionModel> ({count})",
+          "step": "s3-bloc",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s3-bloc",
+          "when": [
+            "ok"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": {
+            "en": "cached ({count})",
+            "ar": "من النسخة المخزنة ({count})"
+          },
+          "step": "s3-bloc",
+          "when": [
+            "hit"
+          ]
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsLoaded",
+          "step": "s3-bloc",
+          "when": [
+            "hit"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "success"
+          }
+        },
+        {
+          "from": "service",
+          "to": "bloc",
+          "kind": "return",
+          "label": "DioException",
+          "step": "s3-bloc",
+          "when": [
+            "miss"
+          ],
+          "fails": true
+        },
+        {
+          "from": "bloc",
+          "to": "ui",
+          "kind": "return",
+          "label": "SessionsError",
+          "step": "s3-bloc",
+          "when": [
+            "miss"
+          ],
+          "action": {
+            "type": "emit",
+            "ref": {
+              "file": "lib/bloc/sessions_bloc.dart",
+              "class": "SessionsBloc",
+              "method": "SessionsBloc"
+            },
+            "event": "LoadSessions",
+            "phase": "failure"
+          }
+        }
+      ],
+      "nodeLabels": {
+        "ui": "SessionsPage",
+        "bloc": "SessionsBloc",
+        "service": "SessionsService"
+      }
+    }
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage / SessionsPage",
+    "bloc": "AuthBloc / SessionsBloc",
+    "service": "AuthService / SessionsService",
+    "server": "api.hader.test",
+    "storage": "SharedPreferences"
+  }
+}

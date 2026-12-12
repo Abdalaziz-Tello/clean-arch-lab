@@ -1,0 +1,1 @@
+{ "step": "s1-fromjson", "description": "fromJson reads a key the server does not send", "expect": [{ "check": "s1-model-keys", "status": "fail", "message": "json['full_name']" }] }

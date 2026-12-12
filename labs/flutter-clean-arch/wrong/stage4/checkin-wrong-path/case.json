@@ -1,0 +1,1 @@
+{"step": "s4-sessions-repo", "description": "check-in posted to a path the server does not have: 404", "scenario": "sync", "online": true, "expect": [{"check": "s4-srepo-sync", "status": "fail", "message": "404"}], "stop": "not accepted"}

@@ -1,0 +1,1 @@
+{"step": "s1-service", "description": "http habit: Uri.parse(...) passed to dio.post, which takes a String", "expect": [{"check": "s1-svc-ok", "status": "fail", "message": "parameter type 'String'"}], "stop": "postUri"}

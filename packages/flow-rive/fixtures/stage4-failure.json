@@ -1,0 +1,73 @@
+{
+  "stageId": "stage4",
+  "nodes": [
+    "ui",
+    "bloc",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionPage",
+    "bloc": "CheckInBloc",
+    "usecase": "CheckInUseCase",
+    "repo": "CheckInRepository",
+    "service": "SessionService",
+    "remote": "SessionRemoteDataSource",
+    "local": "SessionLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "CheckInPressed(s2)"
+    },
+    {
+      "from": "bloc",
+      "to": "repo",
+      "kind": "call",
+      "status": "ok",
+      "label": "checkIn(s2)"
+    },
+    {
+      "from": "repo",
+      "to": "remote",
+      "kind": "call",
+      "status": "ok",
+      "label": "postCheckIn(s2)"
+    },
+    {
+      "from": "remote",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "POST /sessions/s2/check-in",
+      "packetId": "c1"
+    },
+    {
+      "from": "server",
+      "to": "remote",
+      "kind": "response",
+      "status": "ok",
+      "label": "500 Internal Server Error",
+      "packetId": "c1"
+    },
+    {
+      "from": "remote",
+      "to": "repo",
+      "kind": "return",
+      "status": "fail",
+      "label": "DioException [bad response]"
+    }
+  ],
+  "stoppedAt": {
+    "node": "repo",
+    "reason": "Unhandled DioException: the repository does not catch server errors"
+  }
+}

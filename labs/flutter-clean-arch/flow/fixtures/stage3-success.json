@@ -1,0 +1,81 @@
+{
+  "stageId": "stage3",
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionsPage",
+    "bloc": "SessionsBloc",
+    "usecase": "Use case",
+    "repo": "Repository",
+    "service": "SessionsService",
+    "remote": "Remote source",
+    "local": "Local source",
+    "server": "api.hader.test",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "add(LoadSessions)"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "SessionsLoading"
+    },
+    {
+      "from": "bloc",
+      "to": "service",
+      "kind": "call",
+      "status": "ok",
+      "label": "fetchToday()"
+    },
+    {
+      "from": "service",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "GET /sessions/today",
+      "packetId": "p1"
+    },
+    {
+      "from": "server",
+      "to": "service",
+      "kind": "response",
+      "status": "ok",
+      "label": "200 OK",
+      "packetId": "p1"
+    },
+    {
+      "from": "service",
+      "to": "storage",
+      "kind": "write",
+      "status": "ok",
+      "label": "setString('sessions_cache')"
+    },
+    {
+      "from": "service",
+      "to": "bloc",
+      "kind": "return",
+      "status": "ok",
+      "label": "List<SessionModel> (3)"
+    },
+    {
+      "from": "bloc",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "SessionsLoaded"
+    }
+  ]
+}

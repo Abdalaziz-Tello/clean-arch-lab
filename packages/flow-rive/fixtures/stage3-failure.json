@@ -1,0 +1,48 @@
+{
+  "stageId": "stage3",
+  "nodes": [
+    "ui",
+    "bloc",
+    "service",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "AuthBloc",
+    "usecase": "LoginUseCase",
+    "repo": "AuthRepository",
+    "service": "AuthService",
+    "remote": "AuthRemoteDataSource",
+    "local": "AuthLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "AppStarted"
+    },
+    {
+      "from": "bloc",
+      "to": "service",
+      "kind": "call",
+      "status": "ok",
+      "label": "currentUser()"
+    },
+    {
+      "from": "service",
+      "to": "storage",
+      "kind": "read",
+      "status": "fail",
+      "label": "token"
+    }
+  ],
+  "stoppedAt": {
+    "node": "service",
+    "reason": "MissingPluginException: SharedPreferences was used before WidgetsFlutterBinding.ensureInitialized()"
+  }
+}

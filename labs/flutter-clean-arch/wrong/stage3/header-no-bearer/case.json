@@ -1,0 +1,1 @@
+{ "step": "s3-header", "description": "Authorization header without the Bearer prefix", "expect": [{ "check": "s3-auth-header", "status": "fail", "message": "Bearer <token>" }] }

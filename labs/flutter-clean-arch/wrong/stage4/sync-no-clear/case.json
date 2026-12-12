@@ -1,0 +1,1 @@
+{"step": "s4-sessions-repo", "description": "sync sends the queue but never clears it, so every sync re-sends", "scenario": "sync", "online": true, "expect": [{"check": "s4-srepo-sync-clears", "status": "fail", "message": "sent again"}, {"check": "s4-srepo-sync", "status": "fail"}], "stop": "clearPending"}

@@ -1,0 +1,716 @@
+{
+  "id": "stage1",
+  "title": {
+    "en": "1 · UI + Service + Model",
+    "ar": "١ · واجهة + خدمة + نموذج"
+  },
+  "intro": {
+    "en": "The simplest working shape: the page calls a service, the service talks HTTP with **dio** and turns the JSON into a model. Auth only.",
+    "ar": "أبسط شكل يعمل: الصفحة تستدعي خدمة، والخدمة تتكلم HTTP عبر **dio** وتحوّل JSON إلى نموذج. تسجيل الدخول فقط."
+  },
+  "nodes": [
+    "ui",
+    "service",
+    "server"
+  ],
+  "allowedPackages": [
+    "dio"
+  ],
+  "files": {
+    "lib/main.dart": {
+      "starter": "starters/stage1/lib/main.dart",
+      "owner": "lab"
+    },
+    "lib/models/user_model.dart": {
+      "starter": "starters/stage1/lib/models/user_model.dart"
+    },
+    "lib/services/auth_service.dart": {
+      "starter": "starters/stage1/lib/services/auth_service.dart"
+    },
+    "lib/pages/login_page.dart": {
+      "starter": "starters/stage1/lib/pages/login_page.dart"
+    }
+  },
+  "checks": [
+    {
+      "id": "s1-dio-installed",
+      "type": "packageInstalled",
+      "package": "dio",
+      "message": {
+        "en": "dio is not in pubspec.yaml yet. Run `flutter pub add dio` in the Terminal.",
+        "ar": "حزمة dio ليست في pubspec.yaml بعد. نفّذ `flutter pub add dio` في الطرفية."
+      }
+    },
+    {
+      "id": "s1-model-class",
+      "type": "class",
+      "file": "lib/models/user_model.dart",
+      "class": "UserModel",
+      "message": {
+        "en": "user_model.dart must declare `class UserModel`. The service and the page import it by that name.",
+        "ar": "يجب أن يعرّف user_model.dart الصنف `class UserModel`؛ فالخدمة والصفحة تستوردانه بهذا الاسم."
+      }
+    },
+    {
+      "id": "s1-model-fields",
+      "type": "fields",
+      "file": "lib/models/user_model.dart",
+      "class": "UserModel",
+      "fields": [
+        "id",
+        "name",
+        "email"
+      ],
+      "message": {
+        "en": "UserModel is missing: {missing}. The page shows `name`, and later stages need `id` and `email`.",
+        "ar": "ينقص UserModel: {missing}. الصفحة تعرض `name`، والمراحل القادمة تحتاج `id` و`email`."
+      }
+    },
+    {
+      "id": "s1-model-fromjson",
+      "type": "method",
+      "file": "lib/models/user_model.dart",
+      "class": "UserModel",
+      "method": "fromJson",
+      "kind": "factory",
+      "message": {
+        "en": "Add `factory UserModel.fromJson(Map<String, dynamic> json)`. dio hands the service a Map in `response.data`; one place in the model turns it into a UserModel.",
+        "ar": "أضف `factory UserModel.fromJson(Map<String, dynamic> json)`. تعطي dio الخدمة Map في `response.data`، ومكان واحد في النموذج يحوّلها إلى UserModel."
+      }
+    },
+    {
+      "id": "s1-model-keys",
+      "type": "jsonKeys",
+      "file": "lib/models/user_model.dart",
+      "class": "UserModel",
+      "sample": "users.0.user",
+      "message": {
+        "en": "fromJson reads json['{key}'], but the server sends only: {keys}. At runtime json['{key}'] is null and the cast throws \"type 'Null' is not a subtype of type 'String'\".",
+        "ar": "تقرأ fromJson المفتاح json['{key}'] لكن الخادم يرسل فقط: {keys}. وقت التشغيل تكون القيمة null ويرمي التحويل الخطأ \"type 'Null' is not a subtype of type 'String'\"."
+      }
+    },
+    {
+      "id": "s1-svc-imports-dio",
+      "type": "imports",
+      "file": "lib/services/auth_service.dart",
+      "uri": "package:dio/dio.dart",
+      "message": {
+        "en": "auth_service.dart does not import dio. Add `import 'package:dio/dio.dart';` so Dio, Options and DioException are known here.",
+        "ar": "لا يستورد auth_service.dart حزمة dio. أضف `import 'package:dio/dio.dart';` لتصبح Dio وOptions وDioException معروفة هنا."
+      }
+    },
+    {
+      "id": "s1-svc-login",
+      "type": "method",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "returns": "Future<UserModel>",
+      "params": [
+        "String",
+        "String"
+      ],
+      "message": {
+        "en": "AuthService.login must be `Future<UserModel> login(String email, String password)` (found: {actual}). The page awaits it and expects a UserModel back.",
+        "ar": "يجب أن تكون AuthService.login بالشكل `Future<UserModel> login(String email, String password)` (الموجود: {actual}). الصفحة تنتظرها وتتوقع UserModel."
+      }
+    },
+    {
+      "id": "s1-svc-posts",
+      "type": "calls",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "callee": {
+        "name": "post",
+        "receiverType": "Dio"
+      },
+      "message": {
+        "en": "login() never calls `_dio.post(...)`. Logging in sends credentials, so it is a POST to /auth/login. Declare `final Dio _dio = Dio();` in the class and call post on it.",
+        "ar": "لا تستدعي login() الدالة `_dio.post(...)`. تسجيل الدخول يرسل بيانات الاعتماد، لذا فهو طلب POST إلى ‎/auth/login. عرّف `final Dio _dio = Dio();` في الصنف واستدعِ post عليه."
+      }
+    },
+    {
+      "id": "s1-svc-options",
+      "type": "calls",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "callee": {
+        "name": "Options"
+      },
+      "message": {
+        "en": "post(...) has no `options: Options(headers: {'Accept': 'application/json'})`. Options are the settings of this one request: headers, timeouts, response type.",
+        "ar": "لا يحتوي post(...) على `options: Options(headers: {'Accept': 'application/json'})`. Options هي إعدادات هذا الطلب وحده: الترويسات والمهلات ونوع الاستجابة."
+      }
+    },
+    {
+      "id": "s1-svc-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "The predicted login request does not succeed: {reason}",
+        "ar": "طلب تسجيل الدخول المتوقَّع لا ينجح: {reason}"
+      }
+    },
+    {
+      "id": "s1-svc-model",
+      "type": "calls",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "callee": {
+        "name": "fromJson",
+        "receiver": "UserModel"
+      },
+      "message": {
+        "en": "login() does not build the result with `UserModel.fromJson(data['user'])`. Keep JSON parsing in the model, not in the service.",
+        "ar": "لا تبني login() النتيجة عبر `UserModel.fromJson(data['user'])`. اترك تحليل JSON في النموذج لا في الخدمة."
+      }
+    },
+    {
+      "id": "s1-svc-no-decode",
+      "type": "calls",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "callee": {
+        "name": "jsonDecode"
+      },
+      "not": true,
+      "message": {
+        "en": "login() calls jsonDecode, but with dio `response.data` is already a Map: dio decoded the JSON for you. Remove jsonDecode and use `response.data as Map<String, dynamic>`.",
+        "ar": "تستدعي login() الدالة jsonDecode، لكن `response.data` في dio هي Map أصلاً؛ dio فكّت JSON عنك. احذف jsonDecode واستخدم `response.data as Map<String, dynamic>`."
+      }
+    },
+    {
+      "id": "s1-resp-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Reading the response does not work yet: {reason}",
+        "ar": "قراءة الاستجابة لا تعمل بعد: {reason}"
+      }
+    },
+    {
+      "id": "s1-svc-catches",
+      "type": "catches",
+      "file": "lib/services/auth_service.dart",
+      "class": "AuthService",
+      "method": "login",
+      "exception": "DioException",
+      "message": {
+        "en": "login() does not catch DioException. dio throws it for a 401 (wrong password) and when there is no network. Wrap the request in try and add `on DioException catch (e) { throw Exception('Login failed (${e.response?.statusCode})'); }`.",
+        "ar": "لا تلتقط login() الاستثناء DioException. ترميه dio عند 401 (كلمة مرور خاطئة) وعند انقطاع الشبكة. ضع الطلب داخل try وأضف `on DioException catch (e) { throw Exception('Login failed (${e.response?.statusCode})'); }`."
+      }
+    },
+    {
+      "id": "s1-ui-imports",
+      "type": "imports",
+      "file": "lib/pages/login_page.dart",
+      "uri": "package:hader/services/auth_service.dart",
+      "message": {
+        "en": "login_page.dart does not import the AuthService. Add `import 'package:hader/services/auth_service.dart';`.",
+        "ar": "لا يستورد login_page.dart الخدمة AuthService. أضف `import 'package:hader/services/auth_service.dart';`."
+      }
+    },
+    {
+      "id": "s1-ui-calls-login",
+      "type": "calls",
+      "file": "lib/pages/login_page.dart",
+      "class": "_LoginPageState",
+      "method": "_login",
+      "callee": {
+        "name": "login",
+        "receiverType": "AuthService"
+      },
+      "message": {
+        "en": "_login() never calls login(...) on an AuthService, so tapping the button sends nothing.",
+        "ar": "لا تستدعي ‎_login()‎ الدالة login(...) على AuthService، لذا الضغط على الزر لا يرسل شيئاً."
+      }
+    },
+    {
+      "id": "s1-ui-setstate",
+      "type": "calls",
+      "file": "lib/pages/login_page.dart",
+      "class": "_LoginPageState",
+      "method": "_login",
+      "callee": {
+        "name": "setState"
+      },
+      "message": {
+        "en": "_login() never calls setState, so the page never rebuilds: no spinner, no error, no welcome text.",
+        "ar": "لا تستدعي ‎_login()‎ الدالة setState، لذا لا تُعاد رسم الصفحة: لا مؤشر تحميل ولا خطأ ولا رسالة ترحيب."
+      }
+    },
+    {
+      "id": "s1-ui-ok",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "Login with the right password does not reach the page: {reason}",
+        "ar": "تسجيل الدخول بكلمة المرور الصحيحة لا يصل إلى الصفحة: {reason}"
+      }
+    },
+    {
+      "id": "s1-ui-catches",
+      "type": "catches",
+      "file": "lib/pages/login_page.dart",
+      "class": "_LoginPageState",
+      "method": "_login",
+      "message": {
+        "en": "_login() awaits login() without try/catch. A wrong password or no network throws, the exception is unhandled and the spinner never stops.",
+        "ar": "تنتظر ‎_login()‎ الدالة login() بدون try/catch. كلمة مرور خاطئة أو انقطاع الشبكة يرمي استثناءً غير معالَج ولا يتوقف مؤشر التحميل أبداً."
+      }
+    },
+    {
+      "id": "s1-ui-wrong",
+      "type": "scenario",
+      "scenario": "login_wrong",
+      "online": true,
+      "expect": "complete",
+      "message": {
+        "en": "A wrong password is not shown to the user: {reason}",
+        "ar": "كلمة المرور الخاطئة لا تُعرض للمستخدم: {reason}"
+      }
+    },
+    {
+      "id": "s1-ui-offline",
+      "type": "scenario",
+      "scenario": "login_ok",
+      "online": false,
+      "expect": "complete",
+      "message": {
+        "en": "Offline login is not handled: {reason}",
+        "ar": "تسجيل الدخول دون اتصال غير معالَج: {reason}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1-pub",
+      "title": {
+        "en": "Install dio",
+        "ar": "ثبّت dio"
+      },
+      "instructions": {
+        "en": "The app needs an HTTP client. This lab uses **dio**.\n\nRun `flutter pub add dio` in the Terminal and watch pubspec.yaml change.",
+        "ar": "يحتاج التطبيق إلى عميل HTTP، وهذا المختبر يستخدم **dio**.\n\nنفّذ `flutter pub add dio` في الطرفية وراقب تغيّر pubspec.yaml."
+      },
+      "files": {
+        "pubspec.yaml": "readonly",
+        "lib/services/auth_service.dart": "readonly"
+      },
+      "open": [
+        "pubspec.yaml"
+      ],
+      "checks": [
+        "s1-dio-installed"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s1-model",
+      "title": {
+        "en": "UserModel fields",
+        "ar": "حقول UserModel"
+      },
+      "instructions": {
+        "en": "A **model** is a plain Dart class that mirrors the JSON the server sends.\n\nAdd `id`, `name` and `email` as `final String` fields, and a const constructor with required named parameters.",
+        "ar": "**النموذج** صنف Dart بسيط يطابق JSON الذي يرسله الخادم.\n\nأضف الحقول `id` و`name` و`email` من نوع `final String`، ومُنشئاً const بمعاملات مسمّاة مطلوبة."
+      },
+      "files": {
+        "lib/models/user_model.dart": "edit"
+      },
+      "checks": [
+        "s1-model-class",
+        "s1-model-fields"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s1-fromjson",
+      "title": {
+        "en": "UserModel.fromJson",
+        "ar": "UserModel.fromJson"
+      },
+      "instructions": {
+        "en": "Add `factory UserModel.fromJson(Map<String, dynamic> json)`.\n\nRead the keys exactly as the server spells them (see the comment at the top of the file): `json['id'] as String`, and so on.",
+        "ar": "أضف `factory UserModel.fromJson(Map<String, dynamic> json)`.\n\nاقرأ المفاتيح بنفس تهجئة الخادم (انظر التعليق أعلى الملف): `json['id'] as String` وهكذا."
+      },
+      "files": {
+        "lib/models/user_model.dart": "edit"
+      },
+      "checks": [
+        "s1-model-fromjson",
+        "s1-model-keys"
+      ],
+      "scenario": "login_ok"
+    },
+    {
+      "id": "s1-service",
+      "title": {
+        "en": "Send the login request",
+        "ar": "أرسل طلب الدخول"
+      },
+      "instructions": {
+        "en": "The **service** is the only class that knows URLs and HTTP.\n\n- `import 'package:dio/dio.dart';` and a field `final Dio _dio = Dio();`\n- `await _dio.post('$baseUrl/auth/login', data: {'email': email, 'password': password}, options: Options(headers: {'Accept': 'application/json'}))`\n\n`data:` takes the Map itself: dio turns it into JSON. Press **Run**: the Network panel shows the request.",
+        "ar": "**الخدمة** هي الصنف الوحيد الذي يعرف العناوين وHTTP.\n\n- `import 'package:dio/dio.dart';` وحقل `final Dio _dio = Dio();`\n- `await _dio.post('$baseUrl/auth/login', data: {'email': email, 'password': password}, options: Options(headers: {'Accept': 'application/json'}))`\n\nيأخذ `data:` الـ Map نفسها، وdio تحوّلها إلى JSON. اضغط **تشغيل**: تعرض لوحة الشبكة الطلب."
+      },
+      "files": {
+        "lib/services/auth_service.dart": "edit",
+        "lib/models/user_model.dart": "readonly"
+      },
+      "open": [
+        "lib/services/auth_service.dart"
+      ],
+      "checks": [
+        "s1-svc-imports-dio",
+        "s1-svc-login",
+        "s1-svc-posts",
+        "s1-svc-options",
+        "s1-svc-ok"
+      ],
+      "scenario": "login_ok",
+      "outputs": [
+        "network",
+        "console"
+      ]
+    },
+    {
+      "id": "s1-response",
+      "title": {
+        "en": "Read response.data",
+        "ar": "اقرأ response.data"
+      },
+      "instructions": {
+        "en": "dio already decoded the JSON: `response.data` is a `Map<String, dynamic>`, **no jsonDecode**.\n\n```dart\nfinal data = response.data as Map<String, dynamic>;\nreturn UserModel.fromJson(data['user'] as Map<String, dynamic>);\n```",
+        "ar": "فكّت dio JSON مسبقاً: `response.data` هي `Map<String, dynamic>`، **بلا jsonDecode**.\n\n```dart\nfinal data = response.data as Map<String, dynamic>;\nreturn UserModel.fromJson(data['user'] as Map<String, dynamic>);\n```"
+      },
+      "files": {
+        "lib/services/auth_service.dart": "edit",
+        "lib/models/user_model.dart": "readonly"
+      },
+      "open": [
+        "lib/services/auth_service.dart"
+      ],
+      "checks": [
+        "s1-svc-model",
+        "s1-svc-no-decode",
+        "s1-resp-ok"
+      ],
+      "scenario": "login_ok",
+      "outputs": [
+        "network",
+        "console"
+      ]
+    },
+    {
+      "id": "s1-dio-errors",
+      "title": {
+        "en": "Catch DioException",
+        "ar": "التقط DioException"
+      },
+      "instructions": {
+        "en": "dio **throws** a `DioException` for a 401 (wrong password) and when the network is down.\n\nWrap the request in `try`, and in `on DioException catch (e)` throw `Exception('Login failed (${e.response?.statusCode})')`: one readable error for the page.\n\nThen pick the **wrong password** scenario and Run: the Console shows the Exception your service throws. The page does not catch it yet; that is the last step.",
+        "ar": "**ترمي** dio الاستثناء `DioException` عند 401 (كلمة مرور خاطئة) وعند انقطاع الشبكة.\n\nضع الطلب داخل `try`، وفي `on DioException catch (e)` ارمِ `Exception('Login failed (${e.response?.statusCode})')`: خطأ واحد مقروء للصفحة.\n\nثم اختر سيناريو **كلمة المرور الخاطئة** وشغّل: تعرض وحدة التحكم الاستثناء الذي ترميه خدمتك. الصفحة لا تلتقطه بعد؛ هذه هي الخطوة الأخيرة."
+      },
+      "files": {
+        "lib/services/auth_service.dart": "edit",
+        "lib/models/user_model.dart": "readonly"
+      },
+      "open": [
+        "lib/services/auth_service.dart"
+      ],
+      "checks": [
+        "s1-svc-catches"
+      ],
+      "scenario": "login_ok",
+      "outputs": [
+        "console",
+        "network"
+      ]
+    },
+    {
+      "id": "s1-ui",
+      "title": {
+        "en": "Call the service from the page",
+        "ar": "استدعِ الخدمة من الصفحة"
+      },
+      "instructions": {
+        "en": "Now the **UI** calls the service.\n\n- `import 'package:hader/services/auth_service.dart';`\n- `final _auth = AuthService();` in the state class.\n- In `_login()`: `setState` loading, `final user = await _auth.login(...)`, then `setState` the user.",
+        "ar": "الآن تستدعي **الواجهة** الخدمة.\n\n- `import 'package:hader/services/auth_service.dart';`\n- `final _auth = AuthService();` داخل صنف الحالة.\n- في `_login()`: `setState` للتحميل، ثم `final user = await _auth.login(...)`، ثم `setState` للمستخدم."
+      },
+      "files": {
+        "lib/pages/login_page.dart": "edit",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/models/user_model.dart": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/pages/login_page.dart"
+      ],
+      "checks": [
+        "s1-ui-imports",
+        "s1-ui-calls-login",
+        "s1-ui-setstate",
+        "s1-ui-ok"
+      ],
+      "scenario": "login_ok",
+      "outputs": [
+        "flow",
+        "console"
+      ]
+    },
+    {
+      "id": "s1-ui-errors",
+      "title": {
+        "en": "Show errors on the page",
+        "ar": "اعرض الأخطاء في الصفحة"
+      },
+      "instructions": {
+        "en": "`login()` throws for a wrong password or no network. Put the `await` in **try/catch**: `catch (e)` sets `_error = e.toString()`, and `finally` stops the spinner.\n\nTry the scenarios: right password, wrong password, and Offline.",
+        "ar": "ترمي `login()` استثناءً عند كلمة مرور خاطئة أو انقطاع الشبكة. ضع `await` داخل **try/catch**: يضع `catch (e)` القيمة `_error = e.toString()`، ويوقف `finally` مؤشر التحميل.\n\nجرّب السيناريوهات: كلمة مرور صحيحة، وخاطئة، ووضع عدم الاتصال."
+      },
+      "files": {
+        "lib/pages/login_page.dart": "edit",
+        "lib/services/auth_service.dart": "readonly",
+        "lib/models/user_model.dart": "readonly",
+        "lib/main.dart": "readonly"
+      },
+      "open": [
+        "lib/pages/login_page.dart"
+      ],
+      "checks": [
+        "s1-ui-catches",
+        "s1-ui-wrong",
+        "s1-ui-offline"
+      ],
+      "scenario": "login_wrong",
+      "outputs": [
+        "flow",
+        "console"
+      ],
+      "done": {
+        "en": "Stage 1 works. Notice that the page now knows about AuthService and error strings, and the service builds its own Dio: next stage moves the page's logic into a Bloc and shares one configured Dio.",
+        "ar": "المرحلة الأولى تعمل. لاحظ أن الصفحة تعرف الآن AuthService ونصوص الأخطاء، وأن الخدمة تبني Dio خاصاً بها؛ المرحلة القادمة تنقل منطق الصفحة إلى Bloc وتشارك Dio واحداً مهيّأً."
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "login_ok",
+      "title": {
+        "en": "Log in (correct password)",
+        "ar": "تسجيل الدخول (كلمة مرور صحيحة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "hader123"
+      },
+      "hops": [
+        {
+          "from": "ui",
+          "to": "service",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s1-ui",
+          "gate": [
+            "s1-ui-calls-login",
+            "s1-ui-setstate"
+          ],
+          "console": [
+            {
+              "en": "LoginPage: tap \"Log in\" → setState(_loading = true)",
+              "ar": "LoginPage: ضغط \"Log in\" ← setState(_loading = true)"
+            }
+          ]
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s1-service",
+          "gate": [
+            "s1-svc-login"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "expect": 200
+          }
+        },
+        {
+          "from": "service",
+          "to": "ui",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s1-ui",
+          "when": [
+            "ok"
+          ],
+          "ref": {
+            "file": "lib/pages/login_page.dart",
+            "class": "_LoginPageState",
+            "method": "_login"
+          },
+          "console": [
+            {
+              "en": "setState(_user = UserModel(name: {user}))",
+              "ar": "setState(_user = UserModel(name: {user}))"
+            }
+          ]
+        },
+        {
+          "from": "service",
+          "to": "ui",
+          "kind": "return",
+          "label": "Exception",
+          "step": "s1-ui-errors",
+          "when": [
+            "error"
+          ],
+          "fails": true,
+          "gate": [
+            "s1-ui-catches"
+          ],
+          "ref": {
+            "file": "lib/pages/login_page.dart",
+            "class": "_LoginPageState",
+            "method": "_login"
+          },
+          "console": [
+            {
+              "en": "catch (e) → setState(_error = e.toString())",
+              "ar": "catch (e) ← setState(_error = e.toString())"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "step": "s1-service",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "ok"
+          ],
+          "reason": {
+            "en": "The login request did not succeed, so the user was never loaded. Last error: {error}",
+            "ar": "لم ينجح طلب الدخول، فلم يُحمَّل المستخدم. آخر خطأ: {error}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "login_wrong",
+      "title": {
+        "en": "Log in (wrong password)",
+        "ar": "تسجيل الدخول (كلمة مرور خاطئة)"
+      },
+      "inputs": {
+        "email": "sara@hader.test",
+        "password": "wrong-pass"
+      },
+      "hops": [
+        {
+          "from": "ui",
+          "to": "service",
+          "kind": "call",
+          "label": "login({email})",
+          "step": "s1-ui",
+          "gate": [
+            "s1-ui-calls-login",
+            "s1-ui-setstate"
+          ]
+        },
+        {
+          "from": "service",
+          "to": "server",
+          "kind": "request",
+          "label": "POST /auth/login",
+          "step": "s1-service",
+          "gate": [
+            "s1-svc-login"
+          ],
+          "action": {
+            "type": "http",
+            "ref": {
+              "file": "lib/services/auth_service.dart",
+              "class": "AuthService",
+              "method": "login"
+            },
+            "expect": 401
+          }
+        },
+        {
+          "from": "service",
+          "to": "ui",
+          "kind": "return",
+          "label": "UserModel({user})",
+          "step": "s1-ui",
+          "when": [
+            "ok"
+          ]
+        },
+        {
+          "from": "service",
+          "to": "ui",
+          "kind": "return",
+          "label": "Exception",
+          "step": "s1-ui-errors",
+          "when": [
+            "error"
+          ],
+          "fails": true,
+          "gate": [
+            "s1-ui-catches"
+          ],
+          "ref": {
+            "file": "lib/pages/login_page.dart",
+            "class": "_LoginPageState",
+            "method": "_login"
+          },
+          "console": [
+            {
+              "en": "catch (e) → setState(_error = e.toString())",
+              "ar": "catch (e) ← setState(_error = e.toString())"
+            }
+          ]
+        }
+      ],
+      "expect": [
+        {
+          "step": "s1-service",
+          "when": [
+            "online"
+          ],
+          "conds": [
+            "error"
+          ],
+          "reason": {
+            "en": "A wrong password must end in an error, but the flow treated it as a success.",
+            "ar": "يجب أن تنتهي كلمة المرور الخاطئة بخطأ، لكن المسار عاملها كنجاح."
+          }
+        }
+      ]
+    }
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "service": "AuthService",
+    "server": "api.hader.test"
+  }
+}

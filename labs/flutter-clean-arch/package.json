@@ -1,0 +1,7 @@
+{
+  "name": "@arch-lab/lab-flutter-clean-arch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": ["lab.json", "stages", "starters", "server", "i18n", "flow"]
+}

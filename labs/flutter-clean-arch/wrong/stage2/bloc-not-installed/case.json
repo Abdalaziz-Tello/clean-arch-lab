@@ -1,0 +1,1 @@
+{ "step": "s2-bloc", "description": "flutter_bloc imported before flutter pub add flutter_bloc", "uninstall": ["flutter_bloc"], "diagnostic": "uri_does_not_exist", "expect": [{ "check": "s2-bloc-class", "status": "unverified", "message": "package:flutter_bloc/flutter_bloc.dart" }], "stop": "Compilation failed" }

@@ -1,0 +1,1 @@
+{"step": "s5-di", "description": "repository registered under its Impl type: get_it cannot find AuthRepository", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-di-arepo", "status": "fail"}, {"check": "s5-di-complete", "status": "fail", "message": "AuthRepository"}]}

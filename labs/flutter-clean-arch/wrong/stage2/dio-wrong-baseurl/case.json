@@ -1,0 +1,1 @@
+{ "step": "s2-dio", "description": "baseUrl points to another host", "expect": [{ "check": "s2-dio-baseurl", "status": "fail", "message": "api.hader.com" }] }

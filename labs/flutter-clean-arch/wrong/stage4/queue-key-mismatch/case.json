@@ -1,0 +1,1 @@
+{"step": "s4-sessions-ds", "description": "queue written under one key and read under another: queued check-ins are never sent", "scenario": "sessions_load", "online": true, "expect": [{"check": "s4-slocal-queue-keys", "status": "fail", "message": "prefs:'pending'"}]}

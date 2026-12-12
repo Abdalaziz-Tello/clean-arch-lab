@@ -1,0 +1,1 @@
+{"step": "s5-repos", "description": "AuthRepositoryImpl does not implement the domain contract", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-arepo-impl", "status": "fail", "message": "implements AuthRepository"}]}

@@ -1,0 +1,108 @@
+{
+  "id": "flutter-clean-arch",
+  "version": 1,
+  "title": {
+    "en": "Flutter clean architecture: Hader",
+    "ar": "معمارية Flutter النظيفة: تطبيق حاضر"
+  },
+  "appPackage": "hader",
+  "strings": {
+    "en": "i18n/en.json",
+    "ar": "i18n/ar.json"
+  },
+  "preinstalled": [
+    "flutter",
+    "cupertino_icons"
+  ],
+  "packages": {
+    "http": {
+      "version": "1.7.0",
+      "adds": [
+        "+ http_parser 4.1.2"
+      ]
+    },
+    "dio": {
+      "version": "5.11.1",
+      "adds": [
+        "+ dio_web_adapter 2.2.2"
+      ]
+    },
+    "flutter_bloc": {
+      "version": "9.1.3",
+      "adds": [
+        "+ bloc 9.2.3",
+        "+ provider 6.1.5"
+      ]
+    },
+    "equatable": {
+      "version": "3.0.0"
+    },
+    "get_it": {
+      "version": "9.3.0"
+    },
+    "shared_preferences": {
+      "version": "2.5.6",
+      "adds": [
+        "+ shared_preferences_android 2.4.18",
+        "+ shared_preferences_foundation 2.5.6"
+      ]
+    },
+    "flutter_secure_storage": {
+      "version": "11.2.0",
+      "adds": [
+        "+ flutter_secure_storage_darwin 0.2.0",
+        "+ flutter_secure_storage_platform_interface 2.0.1"
+      ]
+    }
+  },
+  "server": "server/fixtures.json",
+  "flowRenderer": {
+    "module": "flow/renderer/index.js",
+    "export": "createFlowRenderer"
+  },
+  "nodeLabels": {
+    "ui": {
+      "en": "UI",
+      "ar": "الواجهة"
+    },
+    "bloc": {
+      "en": "Bloc",
+      "ar": "Bloc"
+    },
+    "usecase": {
+      "en": "Use case",
+      "ar": "حالة الاستخدام"
+    },
+    "repo": {
+      "en": "Repository",
+      "ar": "المستودع"
+    },
+    "service": {
+      "en": "Service",
+      "ar": "الخدمة"
+    },
+    "remote": {
+      "en": "Remote source",
+      "ar": "المصدر البعيد"
+    },
+    "local": {
+      "en": "Local source",
+      "ar": "المصدر المحلي"
+    },
+    "server": {
+      "en": "Server",
+      "ar": "الخادم"
+    },
+    "storage": {
+      "en": "Device storage",
+      "ar": "تخزين الجهاز"
+    }
+  },
+  "stages": [
+    "stages/stage1.json",
+    "stages/stage2.json",
+    "stages/stage3.json",
+    "stages/stage4.json",
+    "stages/stage5.json"
+  ]
+}

@@ -1,0 +1,1 @@
+{"step": "s4-auth-ds", "description": "readToken reads a different key than saveToken writes", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-alocal-keys", "status": "fail", "message": "secure:'auth_token'"}]}

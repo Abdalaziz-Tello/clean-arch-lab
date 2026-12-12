@@ -1,0 +1,1 @@
+{ "step": "s3-token", "description": "login never saves the token", "expect": [{ "check": "s3-auth-writes", "status": "fail", "message": "never saves the token" }], "stop": "never saves the token" }

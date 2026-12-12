@@ -1,0 +1,51 @@
+{
+  "stageId": "stage5",
+  "nodes": [
+    "ui",
+    "bloc",
+    "usecase",
+    "repo",
+    "remote",
+    "local",
+    "server",
+    "storage"
+  ],
+  "nodeLabels": {
+    "ui": "SessionPage",
+    "bloc": "CheckInBloc",
+    "usecase": "CheckInUseCase",
+    "repo": "CheckInRepository",
+    "service": "SessionService",
+    "remote": "SessionRemoteDataSource",
+    "local": "SessionLocalDataSource",
+    "server": "api.lab.dev",
+    "storage": "SharedPreferences"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "bloc",
+      "kind": "call",
+      "status": "ok",
+      "label": "CheckInPressed(s2)"
+    },
+    {
+      "from": "bloc",
+      "to": "usecase",
+      "kind": "call",
+      "status": "ok",
+      "label": "call(s2)"
+    },
+    {
+      "from": "usecase",
+      "to": "repo",
+      "kind": "call",
+      "status": "fail",
+      "label": "checkIn(s2)"
+    }
+  ],
+  "stoppedAt": {
+    "node": "usecase",
+    "reason": "GetIt: CheckInRepository is not registered"
+  }
+}

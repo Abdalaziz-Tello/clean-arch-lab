@@ -1,0 +1,1 @@
+{"step": "s1-service", "description": "http habit: body: instead of data: on dio.post", "diagnostic": "undefined_named_parameter", "expect": [{"check": "s1-svc-posts", "status": "unverified", "message": "Dio's post takes `data:`, not `body:`"}, {"check": "s1-svc-ok", "status": "fail", "message": "takes `data:`, not `body:`"}], "stop": "not `body:`"}

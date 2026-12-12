@@ -1,0 +1,1 @@
+{"step": "s5-repos", "description": "repository implementation still returns UserModel", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-arepo-impl-login", "status": "fail", "message": "Future<UserModel>"}], "stop": "Future<User>"}

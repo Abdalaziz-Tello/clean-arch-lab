@@ -1,0 +1,1 @@
+{"step": "s5-bloc", "description": "AuthBloc still talks to the repository, skipping the use case", "scenario": "login_ok", "online": true, "expect": [{"check": "s5-abloc-login", "status": "fail", "message": "Login use case"}], "stop": "Login use case"}

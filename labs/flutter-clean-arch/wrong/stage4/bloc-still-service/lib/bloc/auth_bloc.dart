@@ -1,0 +1,22 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hader/bloc/auth_event.dart';
+import 'package:hader/bloc/auth_state.dart';
+import 'package:hader/services/auth_service.dart';
+
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  AuthBloc(this._service) : super(const AuthInitial()) {
+    on<LoginPressed>(_onLoginPressed);
+  }
+
+  final AuthService _service;
+
+  Future<void> _onLoginPressed(LoginPressed event, Emitter<AuthState> emit) async {
+    emit(const AuthLoading());
+    try {
+      final user = await _service.login(event.email, event.password);
+      emit(AuthSuccess(user));
+    } catch (e) {
+      emit(AuthFailure(e.toString()));
+    }
+  }
+}

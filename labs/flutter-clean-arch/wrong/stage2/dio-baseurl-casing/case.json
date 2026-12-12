@@ -1,0 +1,1 @@
+{ "step": "s2-dio", "description": "BaseOptions(baseURL: ...) with the wrong casing", "diagnostic": "undefined_named_parameter", "expect": [{ "check": "s2-dio-baseurl", "status": "unverified", "message": "did you mean `baseUrl`?" }] }

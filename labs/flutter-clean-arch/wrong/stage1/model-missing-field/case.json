@@ -1,0 +1,1 @@
+{ "step": "s1-model", "description": "UserModel without email", "expect": [{ "check": "s1-model-fields", "status": "fail", "message": "email" }] }

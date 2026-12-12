@@ -1,0 +1,51 @@
+{
+  "stageId": "stage1",
+  "nodes": [
+    "ui",
+    "service",
+    "server"
+  ],
+  "nodeLabels": {
+    "ui": "LoginPage",
+    "bloc": "Bloc",
+    "usecase": "Use case",
+    "repo": "Repository",
+    "service": "AuthService",
+    "remote": "Remote source",
+    "local": "Local source",
+    "server": "api.hader.test",
+    "storage": "Device storage"
+  },
+  "hops": [
+    {
+      "from": "ui",
+      "to": "service",
+      "kind": "call",
+      "status": "ok",
+      "label": "login(sara@hader.test)"
+    },
+    {
+      "from": "service",
+      "to": "server",
+      "kind": "request",
+      "status": "ok",
+      "label": "POST /auth/login",
+      "packetId": "p1"
+    },
+    {
+      "from": "server",
+      "to": "service",
+      "kind": "response",
+      "status": "ok",
+      "label": "200 OK",
+      "packetId": "p1"
+    },
+    {
+      "from": "service",
+      "to": "ui",
+      "kind": "return",
+      "status": "ok",
+      "label": "UserModel(Sara Ali)"
+    }
+  ]
+}

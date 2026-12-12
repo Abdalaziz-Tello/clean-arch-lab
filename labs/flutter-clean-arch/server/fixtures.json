@@ -1,0 +1,118 @@
+{
+  "baseUrl": "https://api.hader.test",
+  "requireJsonContentType": true,
+  "latency": 84,
+  "data": {
+    "users": [
+      {
+        "email": "sara@hader.test",
+        "password": "hader123",
+        "token": "tok_sara_7f3a9c2e",
+        "user": {
+          "id": "u_1",
+          "name": "Sara Ali",
+          "email": "sara@hader.test"
+        }
+      }
+    ],
+    "sessions": [
+      {
+        "id": "s1",
+        "title": "Mobile Development",
+        "room": "B-204",
+        "startsAt": "2026-12-11T08:00:00Z",
+        "checkedIn": false
+      },
+      {
+        "id": "s2",
+        "title": "Software Architecture",
+        "room": "A-101",
+        "startsAt": "2026-12-11T10:00:00Z",
+        "checkedIn": false
+      },
+      {
+        "id": "s3",
+        "title": "Databases Lab",
+        "room": "C-12",
+        "startsAt": "2026-12-11T13:00:00Z",
+        "checkedIn": false
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "requiredBody": [
+        "email",
+        "password"
+      ],
+      "handler": {
+        "type": "credentials",
+        "collection": "users",
+        "match": [
+          "email",
+          "password"
+        ],
+        "respond": {
+          "token": "$.token",
+          "user": "$.user"
+        },
+        "failStatus": 401,
+        "failBody": {
+          "message": "Invalid email or password"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/sessions/today",
+      "auth": "bearer",
+      "handler": {
+        "type": "static",
+        "status": 200,
+        "body": [
+          {
+            "id": "s1",
+            "title": "Mobile Development",
+            "room": "B-204",
+            "startsAt": "2026-12-11T08:00:00Z",
+            "checkedIn": false
+          },
+          {
+            "id": "s2",
+            "title": "Software Architecture",
+            "room": "A-101",
+            "startsAt": "2026-12-11T10:00:00Z",
+            "checkedIn": false
+          },
+          {
+            "id": "s3",
+            "title": "Databases Lab",
+            "room": "C-12",
+            "startsAt": "2026-12-11T13:00:00Z",
+            "checkedIn": false
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/sessions/{id}/check-in",
+      "auth": "bearer",
+      "requiredBody": [
+        "checkedAt"
+      ],
+      "handler": {
+        "type": "record",
+        "collection": "sessions",
+        "status": 201,
+        "body": {
+          "sessionId": "{id}",
+          "checkedAt": "{checkedAt}",
+          "status": "checked_in"
+        }
+      }
+    }
+  ]
+}

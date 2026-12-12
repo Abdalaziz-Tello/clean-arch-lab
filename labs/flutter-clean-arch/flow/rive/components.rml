@@ -1,0 +1,971 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Two components every stage artboard places:
+        Node    one architecture layer: role caption, class name, state colour, optional badge
+        Packet  what travels along an edge: shape by kind, red when it fails, label above it
+      In a component, the first child declared paints on top.
+    -->
+
+    <!-- ===================== Node ===================== -->
+    <!-- a placement's x/y is the box centre: nested artboards ignore originX/Y, so Content is shifted instead -->
+    <Artboard isComponent="true" defaultStateMachineId="0:390" viewModelId="0:100" viewModelInstanceId="0:110"
+              clip="false" styleId="0:301"
+              x="0" y="-400" width="128" height="56" name="Node" id="0:300">
+        <LayoutComponentStyle name="Node Style" id="0:301"/>
+
+        <Node x="-64" y="-28" name="Content" id="0:302">
+            <!-- badge under the box: "1 queued" (empty string draws nothing) -->
+            <Text x="64" y="61" sizingValue="autoWidth" wrapValue="noWrap" originX="0.5" name="Badge" id="0:330">
+                <TextStylePaint fontSize="10.5" fontAssetId="0:20" name="Badge Style" id="0:331">
+                    <Fill name="Fill"><SolidColor colorValue="FFE2D5FF" name="Color" id="0:332"/></Fill>
+                    <TextStyleBackground cornerRadius="4" name="Badge Back">
+                        <Fill name="Fill"><SolidColor colorValue="FF3B2A66" name="Color" id="0:333"/></Fill>
+                    </TextStyleBackground>
+                </TextStylePaint>
+                <TextValueRun styleId="0:331" text="" name="Badge Run">
+                    <DataBindContext sourcePathIds="0:100-0:104" propertyKey="268"/>
+                </TextValueRun>
+            </Text>
+
+            <!-- state dot, top right -->
+            <Shape x="117" y="11" name="Dot" id="0:320">
+                <Ellipse width="7" height="7" name="Dot Path"/>
+                <Fill name="Fill"><SolidColor colorValue="00000000" name="Dot Color" id="0:321"/></Fill>
+            </Shape>
+
+            <Text x="6" y="24" width="116" height="22" sizingValue="fixed" alignValue="center"
+                  verticalAlignValue="middle" overflowValue="fitFontSize" wrapValue="noWrap" name="Label" id="0:340">
+                <TextStylePaint fontSize="13" fontAssetId="0:21" name="Label Style" id="0:341">
+                    <Fill name="Fill"><SolidColor colorValue="FFE6EDF3" name="Label Color" id="0:342"/></Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:341" text="Name" name="Label Run">
+                    <DataBindContext sourcePathIds="0:100-0:102" propertyKey="268"/>
+                </TextValueRun>
+            </Text>
+
+            <Text x="6" y="7" width="116" height="15" sizingValue="fixed" alignValue="center"
+                  overflowValue="ellipsis" wrapValue="noWrap" name="Role" id="0:350">
+                <TextStylePaint fontSize="10" fontAssetId="0:20" name="Role Style" id="0:351">
+                    <Fill name="Fill"><SolidColor colorValue="FF8B949E" name="Role Color" id="0:352"/></Fill>
+                </TextStylePaint>
+                <TextValueRun styleId="0:351" text="Layer" name="Role Run">
+                    <DataBindContext sourcePathIds="0:100-0:101" propertyKey="268"/>
+                </TextValueRun>
+            </Text>
+
+            <Shape x="64" y="28" name="Box" id="0:310">
+                <Rectangle width="128" height="56" cornerRadiusTL="8" name="Box Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF1C2128" name="Box Fill" id="0:311"/></Fill>
+                <Stroke thickness="1.5" name="Stroke" id="0:313">
+                    <SolidColor colorValue="FF3D444D" name="Box Stroke" id="0:312"/>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <StateMachine name="Node Machine" id="0:390">
+            <StateMachineLayer name="State" id="0:391">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:392"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:392" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:40"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:610" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:40"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:393" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:41"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:611" duration="180">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:41"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:394" duration="120">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:42"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:612" duration="120">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:42"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:395" duration="220">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:43"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:613" duration="220">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:43"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:396" duration="120">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:44"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:614" duration="120">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:100-0:103" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:44"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:100-0:105" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="-200" animationId="0:380" id="0:392"/>
+                <AnimationState x="300" y="-50" animationId="0:381" id="0:393"/>
+                <AnimationState x="300" y="100" animationId="0:382" id="0:394"/>
+                <AnimationState x="300" y="250" animationId="0:383" id="0:395"/>
+                <AnimationState x="300" y="400" animationId="0:384" id="0:396"/>
+                <AnimationState x="600" y="-200" animationId="0:600" id="0:610"/>
+                <AnimationState x="600" y="-50" animationId="0:601" id="0:611"/>
+                <AnimationState x="600" y="100" animationId="0:602" id="0:612"/>
+                <AnimationState x="600" y="250" animationId="0:603" id="0:613"/>
+                <AnimationState x="600" y="400" animationId="0:604" id="0:614"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- one pose per state; transitions blend between them -->
+        <LinearAnimation duration="1" name="Idle" id="0:380">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FF1C2128" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3D444D" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE6EDF3" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE2D5FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3B2A66" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Pending" id="0:381">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="0.4" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FF1C2128" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3D444D" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE6EDF3" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE2D5FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3B2A66" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Active" id="0:382">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FF13294A" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="2.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE6EDF3" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE2D5FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3B2A66" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Reached" id="0:383">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FF15281D" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3FB950" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3FB950" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE6EDF3" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE2D5FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3B2A66" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Error" id="0:384">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3F1719" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="2.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE6EDF3" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF8B949E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE2D5FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3B2A66" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- light theme: the same poses in the site's light palette -->
+        <LinearAnimation duration="1" name="Idle Light" id="0:600">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC9D0DB" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FF0B1220" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6A3FC8" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FFEFE8FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Pending Light" id="0:601">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="0.4" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC9D0DB" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FF0B1220" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6A3FC8" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FFEFE8FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Active Light" id="0:602">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FFEAEFFE" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="2.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FF0B1220" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6A3FC8" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FFEFE8FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Reached Light" id="0:603">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE8F5EE" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FF18874F" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="1.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="FF18874F" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FF0B1220" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6A3FC8" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FFEFE8FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Error Light" id="0:604">
+            <KeyedObject objectId="0:302"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:311"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:312"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:313"><KeyedProperty property="thickness"><KeyFrameDouble value="2.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:321"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:342"><KeyedProperty property="colorValue"><KeyFrameColor value="FF0B1220" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:352"><KeyedProperty property="colorValue"><KeyFrameColor value="FF5B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:332"><KeyedProperty property="colorValue"><KeyFrameColor value="FF6A3FC8" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:333"><KeyedProperty property="colorValue"><KeyFrameColor value="FFEFE8FF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ComponentAsset artboardId="0:300" name="Node"/>
+
+    <!-- ===================== Packet ===================== -->
+    <!-- a placement's x/y is the packet centre (Body at 0,0); the label floats 44 above it, clear of the boxes -->
+    <Artboard isComponent="true" defaultStateMachineId="0:490" viewModelId="0:120" viewModelInstanceId="0:130"
+              clip="false" styleId="0:401"
+              x="200" y="-400" width="200" height="72" name="Packet" id="0:400">
+        <LayoutComponentStyle name="Packet Style" id="0:401"/>
+
+        <Node x="-100" y="-60" name="Label Group" id="0:405">
+            <Text x="100" y="16" sizingValue="autoWidth" wrapValue="noWrap" originX="0.5" originY="0.5"
+                  name="Label" id="0:410">
+                <TextStylePaint fontSize="11" fontAssetId="0:20" name="Label Style" id="0:411">
+                    <Fill name="Fill"><SolidColor colorValue="FFE6EDF3" name="Label Color" id="0:412"/></Fill>
+                    <TextStyleBackground cornerRadius="4" name="Label Back">
+                        <Fill name="Fill"><SolidColor colorValue="FF161B22" name="Back Color" id="0:414"/></Fill>
+                        <Stroke thickness="1" name="Stroke">
+                            <SolidColor colorValue="FF3D444D" name="Back Stroke" id="0:415"/>
+                        </Stroke>
+                    </TextStyleBackground>
+                </TextStylePaint>
+                <TextValueRun styleId="0:411" text="" name="Label Run">
+                    <DataBindContext sourcePathIds="0:120-0:123" propertyKey="268"/>
+                </TextValueRun>
+            </Text>
+            <Shape x="0" y="0" name="Leader" id="0:418">
+                <PointsPath isClosed="false" name="Leader Path">
+                    <StraightVertex x="100" y="25"/>
+                    <StraightVertex x="100" y="50"/>
+                </PointsPath>
+                <Stroke thickness="1" name="Stroke">
+                    <SolidColor colorValue="996E7681" name="Leader Color" id="0:419"/>
+                    <DashPath name="Dashes">
+                        <Dash length="2" name="On"/>
+                        <Dash length="2" name="Off"/>
+                    </DashPath>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <Node name="Body" id="0:420">
+            <!-- failure: red core and ring over whatever shape the kind drew -->
+            <Shape name="Fail Core" id="0:431">
+                <Ellipse width="14" height="14" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFF85149" name="Color" id="0:432"/></Fill>
+            </Shape>
+            <Shape name="Fail Ring" id="0:430">
+                <Ellipse width="26" height="26" name="Path"/>
+                <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FFF85149" name="Color" id="0:433"/></Stroke>
+            </Shape>
+
+            <!-- call / return: in-app calls -->
+            <Shape name="Circle" id="0:440">
+                <Ellipse width="14" height="14" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF4C9AFF" name="Circle Fill" id="0:441"/></Fill>
+                <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF4C9AFF" name="Circle Stroke" id="0:442"/></Stroke>
+            </Shape>
+            <!-- request / response: network -->
+            <Shape rotation="0.7853982" name="Diamond" id="0:450">
+                <Rectangle width="12" height="12" cornerRadiusTL="1.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF4C9AFF" name="Diamond Fill" id="0:451"/></Fill>
+                <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF4C9AFF" name="Diamond Stroke" id="0:452"/></Stroke>
+            </Shape>
+            <!-- read / write: local disk -->
+            <Shape name="Square" id="0:460">
+                <Rectangle width="13" height="13" cornerRadiusTL="2.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFB083F0" name="Square Fill" id="0:461"/></Fill>
+                <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FFB083F0" name="Square Stroke" id="0:462"/></Stroke>
+            </Shape>
+        </Node>
+
+        <StateMachine name="Packet Machine" id="0:490">
+            <!-- layer 1: the shape and colour, by kind -->
+            <StateMachineLayer name="Kind" id="0:491">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:500"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:500">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:45"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:501">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:46"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:641">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:46"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:502">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:47"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:642">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:47"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:503">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:48"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:643">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:48"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:504">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:49"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:644">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:49"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:505">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:50"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:645">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:50"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:506">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:51"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:646">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:121" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:51"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="-300" animationId="0:470" id="0:500"/>
+                <AnimationState x="300" y="-150" animationId="0:471" id="0:501"/>
+                <AnimationState x="300" y="0" animationId="0:472" id="0:502"/>
+                <AnimationState x="300" y="150" animationId="0:473" id="0:503"/>
+                <AnimationState x="300" y="300" animationId="0:474" id="0:504"/>
+                <AnimationState x="300" y="450" animationId="0:475" id="0:505"/>
+                <AnimationState x="300" y="600" animationId="0:476" id="0:506"/>
+                <AnimationState x="600" y="-150" animationId="0:621" id="0:641"/>
+                <AnimationState x="600" y="0" animationId="0:622" id="0:642"/>
+                <AnimationState x="600" y="150" animationId="0:623" id="0:643"/>
+                <AnimationState x="600" y="300" animationId="0:624" id="0:644"/>
+                <AnimationState x="600" y="450" animationId="0:625" id="0:645"/>
+                <AnimationState x="600" y="600" animationId="0:626" id="0:646"/>
+            </StateMachineLayer>
+
+            <!-- layer 2: ok or fail -->
+            <StateMachineLayer name="Status" id="0:492">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:510"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:510">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:122" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:52"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:650">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:122" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:52"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:511">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:122" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:53"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:124" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:651">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:122" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:53"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:124" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:512">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:122" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:53"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:124" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:652">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyEnum><DataBindContext sourcePathIds="0:120-0:122" propertyKey="637"/></BindablePropertyEnum>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueEnumComparator value="0:53"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:124" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:126" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:480" id="0:510"/>
+                <AnimationState x="300" y="150" animationId="0:481" id="0:511"/>
+                <AnimationState x="300" y="300" animationId="0:482" id="0:512"/>
+                <AnimationState x="600" y="0" animationId="0:630" id="0:650"/>
+                <AnimationState x="600" y="150" animationId="0:631" id="0:651"/>
+                <AnimationState x="600" y="300" animationId="0:632" id="0:652"/>
+            </StateMachineLayer>
+            <!-- layer 3: where the label sits -->
+            <StateMachineLayer name="Label Side" id="0:493">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:520"/>
+                </EntryState>
+                <AnyState x="0" y="200">
+                    <StateTransition stateToId="0:520">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:125" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:521">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:120-0:125" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="400"/>
+                <AnimationState x="300" y="0" animationId="0:485" id="0:520"/>
+                <AnimationState x="300" y="150" animationId="0:486" id="0:521"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Kind poses: which shape shows, filled (toward the server) or hollow (coming back) -->
+        <LinearAnimation duration="1" name="Kind None" id="0:470">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Call" id="0:471">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:441"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:442"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Return" id="0:472">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:441"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:442"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3FB950" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Request" id="0:473">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:451"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:452"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4C9AFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Response" id="0:474">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:451"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:452"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3FB950" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Read" id="0:475">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:461"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:462"><KeyedProperty property="colorValue"><KeyFrameColor value="FFB083F0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Write" id="0:476">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:461"><KeyedProperty property="colorValue"><KeyFrameColor value="FFB083F0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:462"><KeyedProperty property="colorValue"><KeyFrameColor value="FFB083F0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!-- Status poses -->
+        <LinearAnimation duration="1" name="Status OK" id="0:480">
+            <KeyedObject objectId="0:430"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:431"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:412"><KeyedProperty property="colorValue"><KeyFrameColor value="FFE6EDF3" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:414"><KeyedProperty property="colorValue"><KeyFrameColor value="FF161B22" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:415"><KeyedProperty property="colorValue"><KeyFrameColor value="FF3D444D" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:420"><KeyedProperty property="x"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:432"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:433"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:419"><KeyedProperty property="colorValue"><KeyFrameColor value="996E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- fail: red, with a short shake that settles -->
+        <LinearAnimation duration="24" name="Status Fail" id="0:481">
+            <KeyedObject objectId="0:430"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:431"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:412"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFD8D5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:414"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4A1B1E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:415"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:420">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="0" interpolationType="cubic" frame="0"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="-5" interpolationType="cubic" frame="5"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="4" interpolationType="cubic" frame="11"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="-2" interpolationType="cubic" frame="17"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" interpolationType="hold" frame="24"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:432"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:433"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:419"><KeyedProperty property="colorValue"><KeyFrameColor value="996E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- fail under reduced motion: red, no shake -->
+        <LinearAnimation duration="1" name="Status Fail Still" id="0:482">
+            <KeyedObject objectId="0:430"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:431"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:412"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFD8D5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:414"><KeyedProperty property="colorValue"><KeyFrameColor value="FF4A1B1E" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:415"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:420"><KeyedProperty property="x"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:432"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:433"><KeyedProperty property="colorValue"><KeyFrameColor value="FFF85149" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:419"><KeyedProperty property="colorValue"><KeyFrameColor value="996E7681" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- Label side poses: centred 44 above the packet, or starting 14 right of it -->
+        <LinearAnimation duration="1" name="Label Above" id="0:485">
+            <KeyedObject objectId="0:405">
+                <KeyedProperty property="x"><KeyFrameDouble value="-100" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-60" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:410"><KeyedProperty property="originX"><KeyFrameDouble value="0.5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:418"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Label Beside" id="0:486">
+            <KeyedObject objectId="0:405">
+                <KeyedProperty property="x"><KeyFrameDouble value="-86" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-26" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:410"><KeyedProperty property="originX"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:418"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- light theme poses -->
+        <LinearAnimation duration="1" name="Kind Call Light" id="0:621">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:441"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:442"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Return Light" id="0:622">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:441"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:442"><KeyedProperty property="colorValue"><KeyFrameColor value="FF18874F" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Request Light" id="0:623">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:451"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:452"><KeyedProperty property="colorValue"><KeyFrameColor value="FF2F55F5" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Response Light" id="0:624">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:451"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:452"><KeyedProperty property="colorValue"><KeyFrameColor value="FF18874F" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Read Light" id="0:625">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:461"><KeyedProperty property="colorValue"><KeyFrameColor value="00000000" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:462"><KeyedProperty property="colorValue"><KeyFrameColor value="FF7C4DDE" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Kind Write Light" id="0:626">
+            <KeyedObject objectId="0:405"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:440"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:450"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:460"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:461"><KeyedProperty property="colorValue"><KeyFrameColor value="FF7C4DDE" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:462"><KeyedProperty property="colorValue"><KeyFrameColor value="FF7C4DDE" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Status OK Light" id="0:630">
+            <KeyedObject objectId="0:430"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:431"><KeyedProperty property="opacity"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:412"><KeyedProperty property="colorValue"><KeyFrameColor value="FF0B1220" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:414"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFFFFFF" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:415"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC9D0DB" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:420"><KeyedProperty property="x"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:432"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:433"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:419"><KeyedProperty property="colorValue"><KeyFrameColor value="995B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="24" name="Status Fail Light" id="0:631">
+            <KeyedObject objectId="0:430"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:431"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:412"><KeyedProperty property="colorValue"><KeyFrameColor value="FFA3261F" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:414"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:415"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:420">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="0" interpolationType="cubic" frame="0"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="-5" interpolationType="cubic" frame="5"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="4" interpolationType="cubic" frame="11"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="-2" interpolationType="cubic" frame="17"><CubicEaseInterpolator/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" interpolationType="hold" frame="24"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:432"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:433"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:419"><KeyedProperty property="colorValue"><KeyFrameColor value="995B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation duration="1" name="Status Fail Still Light" id="0:632">
+            <KeyedObject objectId="0:430"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:431"><KeyedProperty property="opacity"><KeyFrameDouble value="1" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:412"><KeyedProperty property="colorValue"><KeyFrameColor value="FFA3261F" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:414"><KeyedProperty property="colorValue"><KeyFrameColor value="FFFBEAEA" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:415"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:420"><KeyedProperty property="x"><KeyFrameDouble value="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:432"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:433"><KeyedProperty property="colorValue"><KeyFrameColor value="FFC93A36" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="0:419"><KeyedProperty property="colorValue"><KeyFrameColor value="995B6475" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ComponentAsset artboardId="0:400" name="Packet"/>
+</Rive>

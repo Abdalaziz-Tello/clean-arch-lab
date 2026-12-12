@@ -1,0 +1,9 @@
+name: flow
+main: Stage 5
+
+exclude:
+  - tools
+  - fonts/OFL.txt
+
+output:
+  dir: build

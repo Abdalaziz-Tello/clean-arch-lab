@@ -1,0 +1,1 @@
+{ "step": "s3-header", "description": "interceptor reads a different key than login wrote", "expect": [{ "check": "s3-token-keys", "status": "fail", "message": "prefs:'auth_token'" }] }

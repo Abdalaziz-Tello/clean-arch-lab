@@ -1,0 +1,1 @@
+{"step": "s4-bloc-di", "description": "AuthBloc still depends on the old AuthService", "scenario": "login_ok", "online": true, "expect": [{"check": "s4-abloc-repo", "status": "fail", "message": "AuthRepository"}], "stop": "AuthRepository"}
