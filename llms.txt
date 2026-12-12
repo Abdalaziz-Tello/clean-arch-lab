@@ -1,0 +1,15 @@
+# Clean Architecture Lab
+
+> An embeddable browser lab (MIT) that teaches Flutter clean architecture through five stages: UI and service with dio, Bloc, get_it and caching, repositories, and a domain layer. Students edit real Dart in Monaco. The lab parses it with tree-sitter, runs declarative checks and simulates requests, layer flow and device storage against a mock server. No Dart toolchain, backend or LLM. English and Arabic. Ships as the `<arch-lab>` Web Component.
+
+Key facts:
+- Use: `<script type="module" src="/arch-lab/arch-lab.js"></script>` then `<arch-lab lab="/arch-lab/labs/flutter-clean-arch/lab.json" locale="en"></arch-lab>`. Copy the whole `dist/` folder: it loads the tree-sitter wasm files from beside `arch-lab.js`.
+- Attributes: `lab`, `session-id`, `locale` (en | ar), `theme` (dark | light), `flow` (none | svg).
+- Properties: `storage`, `auth`, `activity`, `flowRenderer`, `onRun`, `labDefinition`. Events: `progress`, `run`.
+- Commands: `npm install`, `npm test`, `npm run typecheck`, `npm run dev`, `npm run build`.
+
+## Docs
+- [README](README.md): embedding, customizing, adapters, writing a lab, parser decision
+- [AGENTS.md](AGENTS.md): build, test and change guide for coding agents
+- [Plan and lab schema](docs/PLAN.md)
+- [Lab content](labs/flutter-clean-arch/lab.json)

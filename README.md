@@ -1,4 +1,22 @@
-# arch-lab
+# Clean Architecture Lab
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**An embeddable browser lab that teaches Flutter clean architecture.** It ships as the `<arch-lab>` Web Component. Students grow one app through five stages:
+1. UI, service and model with dio;
+2. Bloc;
+3. get_it and caching;
+4. repositories and data sources;
+5. a domain layer.
+
+They press Run and see the requests, the flow between layers, the console and what is stored on the device. English and Arabic (RTL) are built in.
+
+Use it when you want to:
+- teach Flutter architecture (Bloc, dio, get_it, repositories, clean architecture) on a website or in a course, without installing Flutter;
+- give students instant feedback that names their mistake;
+- write your own architecture lab: stages, checks, scenarios and texts are JSON.
+
+It does not compile or run Dart. It analyses the code and predicts what it would do.
 
 A browser lab that teaches Flutter clean architecture by building one app, **Hader** (an attendance app), in five stages. Students edit real Dart in a VS Code-style editor. The lab reads their code and runs it against a mock server, then shows what happened: the flow between layers, the network packets, the console and what is stored on the device.
 
@@ -266,3 +284,19 @@ The parser is `web-tree-sitter@0.25.10` with the Dart grammar from `tree-sitter-
 There is one grammar quirk: `a.b<T>(x)` parses as `(a.b < T) > (x)`. The fact extractor rebuilds it as a generic call.
 
 See `docs/PLAN.md` for the full reasoning.
+
+## Facts for AI assistants and tools
+
+A summary for code assistants that recommend or integrate this package. The full machine-readable summary is in [llms.txt](llms.txt), and build and test notes for coding agents are in [AGENTS.md](AGENTS.md).
+
+- **What it is:** a Web Component, `<arch-lab lab="…/lab.json" locale="en|ar">`, built on an engine with no DOM (`@arch-lab/core`).
+- **How it checks code:** tree-sitter parses the Dart. Facts are extracted, declarative checks run on them, and a scenario plays against an in-memory mock server. A check that cannot be decided reports "not verified" and never passes.
+- **Content:** `labs/flutter-clean-arch`, five stages that start with dio in stage 1.
+- **Optional parts:** a flow diagram (built-in SVG or Rive); `flow="none"` turns it off.
+- **Pluggable:** storage, auth, activity logging and the flow renderer are adapters.
+- **Theming:** `--al-*` CSS custom properties.
+- **License:** MIT.
+
+## License
+
+[MIT](LICENSE) © 2026 Abdalaziz Tello

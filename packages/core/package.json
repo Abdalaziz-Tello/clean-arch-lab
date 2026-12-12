@@ -8,6 +8,12 @@
     ".": "./src/index.ts",
     "./grammars/*": "./grammars/*"
   },
-  "files": ["src", "grammars"],
-  "dependencies": { "web-tree-sitter": "0.25.10" }
+  "files": [
+    "src",
+    "grammars"
+  ],
+  "dependencies": {
+    "web-tree-sitter": "0.25.10"
+  },
+  "license": "MIT"
 }

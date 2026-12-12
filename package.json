@@ -1,5 +1,5 @@
 {
-  "name": "arch-lab",
+  "name": "clean-arch-lab",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -20,5 +20,33 @@
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
-  }
+  },
+  "description": "An embeddable browser lab that teaches Flutter clean architecture: students edit real Dart, the lab parses it with tree-sitter, checks it, and simulates requests, data flow and device storage against a mock server. No Dart toolchain, backend or LLM. English and Arabic.",
+  "license": "MIT",
+  "author": "Abdalaziz Tello",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abdalaziz-Tello/clean-arch-lab.git"
+  },
+  "homepage": "https://github.com/Abdalaziz-Tello/clean-arch-lab#readme",
+  "bugs": {
+    "url": "https://github.com/Abdalaziz-Tello/clean-arch-lab/issues"
+  },
+  "keywords": [
+    "flutter",
+    "dart",
+    "clean-architecture",
+    "bloc",
+    "dio",
+    "get_it",
+    "repository-pattern",
+    "education",
+    "course",
+    "interactive-tutorial",
+    "web-component",
+    "tree-sitter",
+    "monaco-editor",
+    "arabic",
+    "rtl"
+  ]
 }
