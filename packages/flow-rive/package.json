@@ -1,6 +1,7 @@
 {
   "name": "@arch-lab/flow-rive",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "description": "Rive data-flow renderer for arch-lab traces (FlowRenderer)",
   "main": "dist/index.js",

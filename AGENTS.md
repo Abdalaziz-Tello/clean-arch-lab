@@ -21,3 +21,8 @@ Notes for coding agents working in this repository or integrating it.
 - Each new step needs a reference solution and at least one wrong case with the expected message.
 - Messages name the mistake and the fix, in both languages.
 - Keep saved progress working: don't rename step ids without handling the old ones.
+
+## Publishing
+
+- The npm package `clean-arch-lab` is the repository root: `npm run build:package` builds the element and assembles `dist/` (bundle + `dist/labs`, without tests, wrong cases, solutions, fixtures or Rive sources) with `scripts/package-dist.mjs`. `prepublishOnly` runs typecheck, tests and that build.
+- `packages/*` and `labs/*` are private workspaces: they are not published on their own.

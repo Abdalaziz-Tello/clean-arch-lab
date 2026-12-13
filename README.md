@@ -44,6 +44,20 @@ node scripts/smoke.mjs  # headless Chrome: install, run, checks, reload keeps th
 UPDATE_FIXTURES=1 npm test   # rewrite labs/*/flow/fixtures after an intended trace change
 ```
 
+## Install from npm
+
+```sh
+npm install clean-arch-lab
+cp -R node_modules/clean-arch-lab/dist public/arch-lab    # the bundle, its wasm files and the Flutter lab
+```
+
+```html
+<script type="module" src="/arch-lab/arch-lab.js"></script>
+<arch-lab lab="/arch-lab/labs/flutter-clean-arch/lab.json" session-id="student-42" locale="en"></arch-lab>
+```
+
+The package is the built bundle (Monaco and tree-sitter included, no runtime dependencies) plus the Flutter lab under `dist/labs`. To change the engine or write your own lab, work from this repository (below).
+
 ## Embedding
 
 ```html
