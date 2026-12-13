@@ -5,6 +5,8 @@
 Key facts:
 - Use: `<script type="module" src="/arch-lab/arch-lab.js"></script>` then `<arch-lab lab="/arch-lab/labs/flutter-clean-arch/lab.json" locale="en"></arch-lab>`. Copy the whole `dist/` folder: it loads the tree-sitter wasm files from beside `arch-lab.js`.
 - Attributes: `lab`, `session-id`, `locale` (en | ar), `theme` (dark | light), `flow` (none | svg).
+- Stage 1 teaches dio in 8 steps (add the package, model, fromJson, service, response, dio errors, UI, UI errors); stage 2 adds Bloc.
+- No diagram: `flow="none"` (or `el.flowRenderer = null` before appending) hides the Flow tab and loads neither the SVG nor the Rive renderer. Runs, checks, console, network and storage still work.
 - Properties: `storage`, `auth`, `activity`, `flowRenderer`, `onRun`, `labDefinition`. Events: `progress`, `run`.
 - Commands: `npm install`, `npm test`, `npm run typecheck`, `npm run dev`, `npm run build`.
 

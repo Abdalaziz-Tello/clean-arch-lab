@@ -12,7 +12,9 @@ Notes for coding agents working in this repository or integrating it.
 - `packages/core`: the engine, with no DOM (parser, facts, checks, mock server, device, simulator, slip messages).
 - `packages/element`: the `<arch-lab>` Web Component (Monaco, panels, SVG flow, adapters).
 - `packages/flow-rive`: an optional Rive renderer. Core and element must never import it (a test enforces this).
-- `labs/flutter-clean-arch`: `lab.json`, stages, starters, solutions (`solutions/<stage>/_steps` per step), wrong cases, fixtures, strings in en and ar.
+- `labs/flutter-clean-arch`: `lab.json`, stages, starters, solutions (`solutions/<stage>/_steps` per step), wrong cases, fixtures, strings in en and ar. Stage 1 teaches dio in 8 steps (`s1-pub` to `s1-ui-errors`); stage 2 is Bloc on top of it.
+- Slip messages (the named mistakes, such as a dio call with `body:` instead of `data:`) live in `packages/core/src/slips.ts`.
+- `flow="none"` (or `flowRenderer = null`) must keep working: no Flow tab, no SVG or Rive renderer loaded, everything else unchanged.
 
 ## Rules that keep it working
 - A check that cannot be decided reports "not verified". Never let a wrong solution pass.
